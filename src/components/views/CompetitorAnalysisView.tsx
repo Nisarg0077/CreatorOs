@@ -132,7 +132,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="e.g. DesignCourse"
                   value={channelName}
                   onChange={e => setChannelName(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
               <div className="space-y-1">
@@ -142,7 +142,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="e.g. 250K"
                   value={subscribers}
                   onChange={e => setSubscribers(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
             </div>
@@ -154,7 +154,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="What do they do best? Pacing, animations..."
                   value={strengths}
                   onChange={e => setStrengths(e.target.value)}
-                  className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-16 resize-none"
+                  className="w-full glass-input text-xs h-16"
                 />
               </div>
               <div className="space-y-1">
@@ -163,7 +163,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="Where are they lacking? Engagement, logic details..."
                   value={weaknesses}
                   onChange={e => setWeaknesses(e.target.value)}
-                  className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-16 resize-none"
+                  className="w-full glass-input text-xs h-16"
                 />
               </div>
             </div>
@@ -176,7 +176,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="e.g. Neon text overlays"
                   value={thumbnailStyle}
                   onChange={e => setThumbnailStyle(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
               <div className="space-y-1">
@@ -186,7 +186,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="e.g. Fast zooms, cinematic B-roll"
                   value={editingStyle}
                   onChange={e => setEditingStyle(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
               <div className="space-y-1">
@@ -196,7 +196,7 @@ export default function CompetitorAnalysisView() {
                   placeholder="e.g. Asks question in 5s"
                   value={hookStyle}
                   onChange={e => setHookStyle(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function CompetitorAnalysisView() {
                 placeholder="Specific ideas you can copy or apply..."
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
-                className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-16 resize-none"
+                className="w-full glass-input text-xs h-16"
               />
             </div>
 
@@ -215,13 +215,13 @@ export default function CompetitorAnalysisView() {
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="border border-white/5 text-zinc-400 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-white/[0.03] transition"
+                className="glass-button-secondary text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition"
+                className="glass-button-primary text-xs font-semibold"
               >
                 Save Analysis
               </button>

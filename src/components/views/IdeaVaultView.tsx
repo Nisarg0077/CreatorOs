@@ -1,16 +1,17 @@
 "use client";
+import { AppleSelect } from "../../components/ui";
 
 import React, { useState, useEffect } from "react";
 import { useStore } from "../../hooks/useStore";
-import { 
-  Plus, 
-  Trash2, 
-  Lightbulb, 
-  Sliders, 
-  ChevronLeft, 
-  ChevronRight, 
-  Eye, 
-  Tag, 
+import {
+  Plus,
+  Trash2,
+  Lightbulb,
+  Sliders,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Tag,
   AlertTriangle,
   FolderPlus,
   Edit3,
@@ -21,7 +22,8 @@ import {
   Activity,
   Clapperboard,
   Award,
-  BookOpen
+  BookOpen,
+  X
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Idea, Script, ipc } from "../../lib/ipc";
@@ -137,20 +139,20 @@ export default function IdeaVaultView() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="bg-[var(--card-bg)]/60 dark:bg-white/[0.02] border border-[var(--card-border)] p-1 rounded-xl flex gap-1 text-[10px] font-semibold text-slate-600 dark:text-zinc-400">
+          <div className="surface p-1 rounded-full flex gap-1 text-[10px] font-semibold text-slate-600 dark:text-zinc-400">
             <button
               onClick={() => setViewType("board")}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${viewType === "board" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-zinc-200"}`}
-              style={viewType === "board" ? { backgroundColor: "var(--primary-color)" } : undefined}
+              className={`relative px-3 py-1.5 rounded-full transition-all cursor-pointer ${viewType === "board" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-zinc-200"}`}
             >
-              Content Board
+              {viewType === "board" && <motion.span layoutId="idea-view-toggle" className="absolute inset-0 z-0 rounded-full" style={{ backgroundColor: "var(--primary-color)" }} transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+              <span className="relative z-10">Content Board</span>
             </button>
             <button
               onClick={() => setViewType("list")}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${viewType === "list" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-zinc-200"}`}
-              style={viewType === "list" ? { backgroundColor: "var(--primary-color)" } : undefined}
+              className={`relative px-3 py-1.5 rounded-full transition-all cursor-pointer ${viewType === "list" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-zinc-200"}`}
             >
-              List View
+              {viewType === "list" && <motion.span layoutId="idea-view-toggle" className="absolute inset-0 z-0 rounded-full" style={{ backgroundColor: "var(--primary-color)" }} transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+              <span className="relative z-10">List View</span>
             </button>
           </div>
 
@@ -349,24 +351,24 @@ export default function IdeaVaultView() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedIdea(null)}
-            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm dark:bg-black/80"
           >
             <motion.div
               initial={{ scale: 0.96, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl border border-[var(--card-border)] bg-[var(--card-bg)]/95 dark:bg-[var(--card-bg)]/90 rounded-2xl p-6 space-y-5 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)]"
+              className="glass-modal flex h-[min(760px,calc(100dvh-3rem))] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12131b]/95 p-5 text-zinc-100 shadow-2xl shadow-black/60 sm:p-7"
             >
               {/* Header section with Active selector */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3.5 border-b border-white/[0.04] gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-[var(--card-border)] gap-4">
                 <div className="flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 shrink-0">
                     <Lightbulb className="h-4.5 w-4.5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-white leading-tight">{selectedIdea.title}</h3>
-                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-mono">Stage Status: {selectedIdea.status}</span>
+                    <span className="text-[9px] text-zinc-400 dark:text-zinc-300 uppercase tracking-widest font-mono">Stage Status: {selectedIdea.status}</span>
                   </div>
                 </div>
 
@@ -378,16 +380,16 @@ export default function IdeaVaultView() {
                     className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition ${
                       activeIdea?.id === selectedIdea.id
                         ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-300"
-                        : "bg-white/[0.02] border-white/[0.05] hover:bg-white/[0.06] text-zinc-300"
+                        : "bg-white/[0.02] border-white/[0.05] hover:bg-white/[0.06] text-zinc-300 dark:text-zinc-200"
                     }`}
                   >
                     <CheckCircle className={`h-4 w-4 ${activeIdea?.id === selectedIdea.id ? "text-indigo-400" : "text-zinc-500"}`} />
                     <span>{activeIdea?.id === selectedIdea.id ? "Active working context" : "Set Active Context"}</span>
                   </button>
 
-                  <button 
+                  <button
                     onClick={() => setSelectedIdea(null)}
-                    className="text-zinc-400 hover:text-zinc-100 text-xs font-bold border border-white/[0.04] hover:bg-white/[0.02] px-3 py-1.5 rounded-xl transition"
+                    className="text-zinc-400 hover:text-zinc-100 dark:hover:text-zinc-200 text-xs font-bold border border-white/[0.04] hover:bg-white/[0.02] px-3 py-1.5 rounded-xl transition"
                   >
                     Close
                   </button>
@@ -395,41 +397,46 @@ export default function IdeaVaultView() {
               </div>
 
               {/* Navigation Tabs inside the Inspector */}
-              <div className="flex gap-1.5 text-[10px] font-bold text-zinc-500 bg-white/[0.02] border border-white/[0.04] p-0.5 rounded-lg w-fit">
-                <button 
+              <div className="surface mt-4 flex w-fit max-w-full flex-wrap gap-1.5 self-start rounded-2xl p-1.5 text-xs font-semibold text-zinc-400 sm:rounded-full">
+                <button
                   onClick={() => setInspectorTab("concept")}
-                  className={`px-3 py-1.5 rounded-md transition ${inspectorTab === "concept" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+                  className={`relative isolate rounded-full px-3.5 py-2.5 transition-colors ${inspectorTab === "concept" ? "font-bold text-white" : "hover:text-zinc-100"}`}
                 >
-                  Concept Specs
+                  {inspectorTab === "concept" && <motion.span layoutId="idea-inspector-tab" className="absolute inset-0 -z-10 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+                  <span className="relative">Concept Specs</span>
                 </button>
-                <button 
+                <button
                   onClick={() => setInspectorTab("research")}
-                  className={`px-3 py-1.5 rounded-md transition ${inspectorTab === "research" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+                  className={`relative isolate rounded-full px-3.5 py-2.5 transition-colors ${inspectorTab === "research" ? "font-bold text-white" : "hover:text-zinc-100"}`}
                 >
-                  Research Logs
+                  {inspectorTab === "research" && <motion.span layoutId="idea-inspector-tab" className="absolute inset-0 -z-10 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+                  <span className="relative">Research Logs</span>
                 </button>
-                <button 
+                <button
                   onClick={() => setInspectorTab("script")}
-                  className={`px-3 py-1.5 rounded-md transition ${inspectorTab === "script" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+                  className={`relative isolate rounded-full px-3.5 py-2.5 transition-colors ${inspectorTab === "script" ? "font-bold text-white" : "hover:text-zinc-100"}`}
                 >
-                  Script Draft
+                  {inspectorTab === "script" && <motion.span layoutId="idea-inspector-tab" className="absolute inset-0 -z-10 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+                  <span className="relative">Script Draft</span>
                 </button>
-                <button 
+                <button
                   onClick={() => setInspectorTab("packaging")}
-                  className={`px-3 py-1.5 rounded-md transition ${inspectorTab === "packaging" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+                  className={`relative isolate rounded-full px-3.5 py-2.5 transition-colors ${inspectorTab === "packaging" ? "font-bold text-white" : "hover:text-zinc-100"}`}
                 >
-                  Thumbnail & Packaging
+                  {inspectorTab === "packaging" && <motion.span layoutId="idea-inspector-tab" className="absolute inset-0 -z-10 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+                  <span className="relative">Thumbnail & Packaging</span>
                 </button>
-                <button 
+                <button
                   onClick={() => setInspectorTab("analytics")}
-                  className={`px-3 py-1.5 rounded-md transition ${inspectorTab === "analytics" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+                  className={`relative isolate rounded-full px-3.5 py-2.5 transition-colors ${inspectorTab === "analytics" ? "font-bold text-white" : "hover:text-zinc-100"}`}
                 >
-                  Post-Upload Metrics
+                  {inspectorTab === "analytics" && <motion.span layoutId="idea-inspector-tab" className="absolute inset-0 -z-10 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+                  <span className="relative">Post-Upload Metrics</span>
                 </button>
               </div>
 
               {/* Inspector Content Panes */}
-              <div className="min-h-[280px] max-h-[380px] overflow-y-auto pr-1">
+              <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1">
                 {/* 1. CONCEPT DETAILS TAB */}
                 {inspectorTab === "concept" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -440,7 +447,7 @@ export default function IdeaVaultView() {
                           type="text"
                           value={selectedIdea.title}
                           onChange={e => handleUpdateField(selectedIdea.id, "title", e.target.value)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none focus:border-indigo-500/30"
+                          className="w-full glass-input text-xs"
                         />
                       </div>
                       <div className="space-y-1">
@@ -448,7 +455,7 @@ export default function IdeaVaultView() {
                         <textarea
                           value={selectedIdea.description || ""}
                           onChange={e => handleUpdateField(selectedIdea.id, "description", e.target.value)}
-                          className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-28 resize-none focus:border-indigo-500/30"
+                          className="w-full glass-input text-xs h-28"
                         />
                       </div>
                     </div>
@@ -461,7 +468,7 @@ export default function IdeaVaultView() {
                             type="text"
                             value={selectedIdea.category || ""}
                             onChange={e => handleUpdateField(selectedIdea.id, "category", e.target.value)}
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                            className="w-full glass-input text-xs"
                           />
                         </div>
                         <div className="space-y-1">
@@ -470,7 +477,7 @@ export default function IdeaVaultView() {
                             type="number"
                             value={selectedIdea.estimatedViews || ""}
                             onChange={e => handleUpdateField(selectedIdea.id, "estimatedViews", e.target.value ? parseInt(e.target.value) : null)}
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                            className="w-full glass-input text-xs"
                           />
                         </div>
                       </div>
@@ -478,27 +485,27 @@ export default function IdeaVaultView() {
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
                           <label className="text-[9px] uppercase font-bold text-zinc-500">Priority Level</label>
-                          <select
+                          <AppleSelect
                             value={selectedIdea.priority}
                             onChange={e => handleUpdateField(selectedIdea.id, "priority", e.target.value)}
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
+                            className="w-full glass-select text-xs"
                           >
                             <option value="Low">Low</option>
                             <option value="Medium">Medium</option>
                             <option value="High">High</option>
-                          </select>
+                          </AppleSelect>
                         </div>
                         <div className="space-y-1">
                           <label className="text-[9px] uppercase font-bold text-zinc-500">Difficulty Grade</label>
-                          <select
+                          <AppleSelect
                             value={selectedIdea.difficulty}
                             onChange={e => handleUpdateField(selectedIdea.id, "difficulty", e.target.value)}
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
+                            className="w-full glass-select text-xs"
                           >
                             <option value="Easy">Easy</option>
                             <option value="Medium">Medium</option>
                             <option value="Hard">Hard</option>
-                          </select>
+                          </AppleSelect>
                         </div>
                       </div>
 
@@ -507,7 +514,7 @@ export default function IdeaVaultView() {
                         <textarea
                           value={selectedIdea.notes || ""}
                           onChange={e => handleUpdateField(selectedIdea.id, "notes", e.target.value)}
-                          className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-16 resize-none"
+                          className="w-full glass-input text-xs h-16"
                         />
                       </div>
                     </div>
@@ -523,7 +530,7 @@ export default function IdeaVaultView() {
                         value={selectedIdea.referencesText || ""}
                         onChange={e => handleUpdateField(selectedIdea.id, "referencesText", e.target.value)}
                         placeholder="Paste research outlines, documentation findings, and brainstorm snippets here..."
-                        className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-4 text-xs outline-none text-zinc-300 h-32 resize-none font-sans leading-relaxed focus:border-indigo-500/20"
+                        className="w-full glass-input text-xs h-32 font-sans"
                       />
                     </div>
 
@@ -533,7 +540,7 @@ export default function IdeaVaultView() {
                         value={selectedIdea.links || ""}
                         onChange={e => handleUpdateField(selectedIdea.id, "links", e.target.value)}
                         placeholder="e.g. Electron API docs | https://electronjs.org"
-                        className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-4 text-xs outline-none text-zinc-300 h-20 resize-none font-mono"
+                        className="w-full glass-input text-xs h-20 font-mono"
                       />
                     </div>
                   </div>
@@ -542,23 +549,23 @@ export default function IdeaVaultView() {
                 {/* 3. SCRIPT PREVIEW TAB */}
                 {inspectorTab === "script" && (
                   <div className="space-y-3 font-sans">
-                    <div className="flex items-center justify-between text-[10px] text-zinc-500 font-bold border-b border-white/[0.04] pb-2">
-                      <span className="flex items-center gap-1.5"><FileText className="h-3.5 w-3.5 text-zinc-400" /> SCRIPT EDITOR SYNC</span>
+                    <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-300 font-bold border-b border-[var(--card-border)] pb-2">
+                      <span className="flex items-center gap-1.5"><FileText className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-300" /> SCRIPT EDITOR SYNC</span>
                       <span>{loadedScript ? `${loadedScript.content?.split(/\s+/).length || 0} words` : "No Draft Started"}</span>
                     </div>
 
                     {loadedScript ? (
                       <div className="space-y-3">
-                        <h4 className="text-xs font-extrabold text-zinc-200 uppercase font-mono">{loadedScript.title}</h4>
-                        <div className="h-56 overflow-y-auto bg-[#050508]/60 border border-white/[0.04] rounded-xl p-4 text-xs font-mono text-zinc-300 leading-relaxed whitespace-pre-wrap select-text">
+                        <h4 className="text-xs font-extrabold text-zinc-200 dark:text-white uppercase font-mono">{loadedScript.title}</h4>
+                        <div className="h-56 overflow-y-auto glass border border-white/[0.04] dark:border-white/[0.08] rounded-xl p-4 text-xs font-mono text-zinc-300 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap select-text">
                           {loadedScript.content || "Script content is empty."}
                         </div>
                       </div>
                     ) : (
-                      <div className="py-12 text-center border border-dashed border-white/[0.03] rounded-xl flex flex-col items-center gap-2 select-none">
-                        <BookOpen className="h-8 w-8 text-zinc-700 animate-pulse" />
-                        <p className="text-xs text-zinc-500">No script has been created for this concept yet.</p>
-                        <button 
+                      <div className="py-12 text-center border border-dashed border-[var(--card-border)] dark:border-[var(--card-border)]/70 rounded-xl flex flex-col items-center gap-2 select-none">
+                        <BookOpen className="h-8 w-8 text-zinc-500 dark:text-zinc-400 animate-pulse" />
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">No script has been created for this concept yet.</p>
+                        <button
                           onClick={() => {
                             setActiveIdea(selectedIdea);
                             setActiveView("scripts");
@@ -577,54 +584,54 @@ export default function IdeaVaultView() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 font-sans">
                     {/* Live mockup frame */}
                     <div className="space-y-3">
-                      <span className="text-[9px] uppercase font-bold text-zinc-500">Feed Simulation Mockup</span>
-                      
-                      <div 
-                        className="w-full aspect-video rounded-xl border border-white/[0.06] relative overflow-hidden flex flex-col justify-between p-4 shadow-xl select-none"
+                      <span className="text-[9px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Feed Simulation Mockup</span>
+
+                      <div
+                        className="w-full aspect-video rounded-xl border border-white/[0.06] dark:border-white/[0.08] relative overflow-hidden flex flex-col justify-between p-4 shadow-xl select-none"
                         style={{
                           background: `linear-gradient(135deg, ${selectedIdea.thumbnailStartColor || "#6366f1"}, ${selectedIdea.thumbnailEndColor || "#312e81"})`
                         }}
                       >
-                        <div className="w-12 h-3.5 rounded bg-black/40 border border-white/5 flex items-center justify-center text-[7px] text-zinc-300 font-bold uppercase tracking-widest font-mono">
+                        <div className="w-12 h-3.5 rounded bg-black/50 dark:bg-black/60 border border-white/10 dark:border-white/15 flex items-center justify-center text-[7px] text-zinc-300 dark:text-zinc-200 font-bold uppercase tracking-widest font-mono">
                           HD 1080P
                         </div>
                         <h3 className="text-base font-extrabold text-white leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] uppercase font-mono tracking-tight text-center max-w-[90%] mx-auto">
                           {selectedIdea.thumbnailText || "THUMBNAIL HOOK"}
                         </h3>
-                        <div className="self-end px-1.5 py-0.5 rounded bg-black/85 text-[8px] font-mono text-zinc-200 font-bold">
+                        <div className="self-end px-1.5 py-0.5 rounded bg-black/90 dark:bg-black/95 text-[8px] font-mono text-zinc-200 dark:text-white font-bold">
                           {selectedIdea.durationBadge || "10:15"}
                         </div>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2">
                         <div className="space-y-1">
-                          <label className="text-[8px] uppercase font-bold text-zinc-500">Gradient Start</label>
+                          <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Gradient Start</label>
                           <input
                             type="text"
                             value={selectedIdea.thumbnailStartColor || ""}
                             onChange={e => handleUpdateField(selectedIdea.id, "thumbnailStartColor", e.target.value)}
                             placeholder="#6366f1"
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-lg px-2 py-1 text-[10px] text-zinc-200 font-mono"
+                            className="w-full glass-input text-[10px] font-mono"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[8px] uppercase font-bold text-zinc-500">Gradient End</label>
+                          <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Gradient End</label>
                           <input
                             type="text"
                             value={selectedIdea.thumbnailEndColor || ""}
                             onChange={e => handleUpdateField(selectedIdea.id, "thumbnailEndColor", e.target.value)}
                             placeholder="#312e81"
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-lg px-2 py-1 text-[10px] text-zinc-200 font-mono"
+                            className="w-full glass-input text-[10px] font-mono"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[8px] uppercase font-bold text-zinc-500">Duration</label>
+                          <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Duration</label>
                           <input
                             type="text"
                             value={selectedIdea.durationBadge || ""}
                             onChange={e => handleUpdateField(selectedIdea.id, "durationBadge", e.target.value)}
                             placeholder="12:30"
-                            className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-lg px-2 py-1 text-[10px] text-zinc-200 font-mono"
+                            className="w-full glass-input text-[10px] font-mono"
                           />
                         </div>
                       </div>
@@ -633,19 +640,19 @@ export default function IdeaVaultView() {
                     {/* Packaging checks and titles */}
                     <div className="space-y-4">
                       <div className="space-y-1">
-                        <label className="text-[9px] uppercase font-bold text-zinc-500">Thumbnail Big Text</label>
+                        <label className="text-[9px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Thumbnail Big Text</label>
                         <input
                           type="text"
                           value={selectedIdea.thumbnailText || ""}
                           onChange={e => handleUpdateField(selectedIdea.id, "thumbnailText", e.target.value)}
                           placeholder="e.g. EXPLAINED IN 5 MIN"
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                          className="w-full glass-input text-xs"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <span className="text-[9px] uppercase font-bold text-zinc-500 flex items-center gap-1"><Clapperboard className="h-3.5 w-3.5 text-zinc-400" /> Checklist Status</span>
-                        <div className="text-[10px] text-zinc-400 leading-relaxed font-sans space-y-1 bg-white/[0.01] p-3 border border-white/[0.03] rounded-xl">
+                        <span className="text-[9px] uppercase font-bold text-zinc-500 dark:text-zinc-300 flex items-center gap-1"><Clapperboard className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-300" /> Checklist Status</span>
+                        <div className="text-[10px] text-zinc-400 dark:text-zinc-300 leading-relaxed font-sans space-y-1 glass p-3 border border-white/[0.04] dark:border-white/[0.08] rounded-xl">
                           <div className="flex items-center justify-between">
                             <span>Pre-shoot Checklist</span>
                             <span className="font-mono text-zinc-300 font-bold">
@@ -681,14 +688,14 @@ export default function IdeaVaultView() {
                 {/* 5. POST-UPLOAD ANALYTICS TAB */}
                 {inspectorTab === "analytics" && (
                   <div className="space-y-4 font-sans">
-                    <div className="flex items-center justify-between pb-2 border-b border-white/[0.04]">
+                    <div className="flex items-center justify-between pb-2 border-b border-[var(--card-border)] dark:border-[var(--card-border)]/70">
                       <div>
-                        <h4 className="text-xs font-bold text-zinc-200 uppercase flex items-center gap-1.5"><Activity className="h-4 w-4 text-emerald-400" /> Post-Upload Performance Vault</h4>
-                        <p className="text-[9px] text-zinc-500 mt-0.5">Toggle publication state and key performance statistics of the active video.</p>
+                        <h4 className="text-xs font-bold text-zinc-200 dark:text-white uppercase flex items-center gap-1.5"><Activity className="h-4 w-4 text-emerald-400" /> Post-Upload Performance Vault</h4>
+                        <p className="text-[9px] text-zinc-500 dark:text-zinc-300 mt-0.5">Toggle publication state and key performance statistics of the active video.</p>
                       </div>
-                      
+
                       <div className="flex items-center gap-2">
-                        <label className="text-[10px] uppercase font-bold text-zinc-500 cursor-pointer">Published State</label>
+                        <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-300 cursor-pointer">Published State</label>
                         <input
                           type="checkbox"
                           checked={selectedIdea.status === "Published"}
@@ -698,73 +705,73 @@ export default function IdeaVaultView() {
                               handleUpdateField(selectedIdea.id, "publishedAt", new Date().toISOString().split("T")[0]);
                             }
                           }}
-                          className="h-3.5 w-3.5 accent-indigo-600 rounded bg-[#050508] border border-white/[0.08]"
+                          className="h-3.5 w-3.5 accent-indigo-600 rounded bg-white/[0.08] dark:bg-white/[0.12] border border-white/[0.15] dark:border-white/[0.2]"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[8px] uppercase font-bold text-zinc-500">Actual Views Count</label>
+                        <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Actual Views Count</label>
                         <input
                           type="number"
                           value={selectedIdea.actualViews || 0}
                           onChange={e => handleUpdateField(selectedIdea.id, "actualViews", parseInt(e.target.value) || 0)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                          className="w-full glass-input text-[10px]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[8px] uppercase font-bold text-zinc-500">Actual CTR (%)</label>
+                        <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Actual CTR (%)</label>
                         <input
                           type="number"
                           step="0.1"
                           value={selectedIdea.actualCtr || 0}
                           onChange={e => handleUpdateField(selectedIdea.id, "actualCtr", parseFloat(e.target.value) || 0)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                          className="w-full glass-input text-[10px]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[8px] uppercase font-bold text-zinc-500">Viewer Retention (%)</label>
+                        <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Viewer Retention (%)</label>
                         <input
                           type="number"
                           step="0.1"
                           value={selectedIdea.actualRetention || 0}
                           onChange={e => handleUpdateField(selectedIdea.id, "actualRetention", parseFloat(e.target.value) || 0)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                          className="w-full glass-input text-[10px]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[8px] uppercase font-bold text-zinc-500">Subscribers Gain</label>
+                        <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Subscribers Gain</label>
                         <input
                           type="number"
                           value={selectedIdea.actualSubscribers || 0}
                           onChange={e => handleUpdateField(selectedIdea.id, "actualSubscribers", parseInt(e.target.value) || 0)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                          className="w-full glass-input text-[10px]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[8px] uppercase font-bold text-zinc-500">Watch Hours</label>
+                        <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Watch Hours</label>
                         <input
                           type="number"
                           step="0.1"
                           value={selectedIdea.actualWatchTime || 0}
                           onChange={e => handleUpdateField(selectedIdea.id, "actualWatchTime", parseFloat(e.target.value) || 0)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                          className="w-full glass-input text-[10px]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[8px] uppercase font-bold text-zinc-500">Publish Date</label>
+                        <label className="text-[8px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Publish Date</label>
                         <input
                           type="text"
                           placeholder="YYYY-MM-DD"
                           value={selectedIdea.publishedAt || ""}
                           onChange={e => handleUpdateField(selectedIdea.id, "publishedAt", e.target.value)}
-                          className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                          className="w-full glass-input text-[10px]"
                         />
                       </div>
                     </div>
@@ -773,7 +780,7 @@ export default function IdeaVaultView() {
               </div>
 
               {/* Bottom footer Actions */}
-              <div className="flex items-center justify-between pt-3 border-t border-white/[0.04]">
+              <div className="mt-5 flex items-center justify-between border-t border-[var(--card-border)] pt-5 dark:border-[var(--card-border)]/70">
                 <button
                   onClick={() => {
                     deleteIdea(selectedIdea.id);
@@ -804,70 +811,70 @@ export default function IdeaVaultView() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowCreateModal(false)}
-            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm dark:bg-black/80"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl border border-[var(--card-border)] bg-[var(--card-bg)]/95 dark:bg-[var(--card-bg)]/90 rounded-2xl p-6 space-y-5 shadow-2xl"
+              className="glass-modal w-full max-w-xl rounded-2xl border border-white/10 bg-[#12131b]/95 p-6 text-zinc-100 shadow-2xl shadow-black/60"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-white/[0.04]">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.04] dark:border-white/[0.08]">
                 <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
                   <FolderPlus className="h-4.5 w-4.5 text-indigo-400" />
                   <span>Create Video Idea</span>
                 </h3>
-                <button 
+                <button
                   onClick={() => setShowCreateModal(false)}
-                  className="text-zinc-500 hover:text-zinc-200 text-xs font-bold"
+                  className="glass-button-secondary text-xs font-bold"
                 >
-                  Close
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
 
               <form onSubmit={handleCreate} className="space-y-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-zinc-500">Video Concept Title *</label>
+                  <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Video Concept Title *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. 10 CSS Tips for Widescreen Layouts"
                     value={title}
                     onChange={e => setTitle(e.target.value)}
-                    className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none focus:border-indigo-500/20 transition-all duration-300"
+                    className="w-full glass-input text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-zinc-500">Brief Overview Description</label>
+                  <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Brief Overview Description</label>
                   <textarea
                     placeholder="Describe hook, target audience interest factor..."
                     value={description}
                     onChange={e => setDescription(e.target.value)}
-                    className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-20 resize-none"
+                    className="w-full glass-input text-xs h-20"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-zinc-500">Category Tag</label>
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Category Tag</label>
                     <input
                       type="text"
                       placeholder="e.g. Tutorial"
                       value={category}
                       onChange={e => setCategory(e.target.value)}
-                      className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                      className="w-full glass-input text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-zinc-500">Est. Views Target</label>
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-300">Est. Views Target</label>
                     <input
                       type="number"
                       placeholder="e.g. 25000"
                       value={estimatedViews}
                       onChange={e => setEstimatedViews(e.target.value)}
-                      className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                      className="w-full glass-input text-xs"
                     />
                   </div>
                 </div>
@@ -875,27 +882,27 @@ export default function IdeaVaultView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-[10px] uppercase font-bold text-zinc-500">Priority Level</label>
-                    <select
+                    <AppleSelect
                       value={priority}
                       onChange={e => setPriority(e.target.value as any)}
-                      className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
+                      className="w-full glass-select text-xs"
                     >
                       <option value="Low">Low</option>
                       <option value="Medium">Medium</option>
                       <option value="High">High</option>
-                    </select>
+                    </AppleSelect>
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] uppercase font-bold text-zinc-500">Difficulty Grade</label>
-                    <select
+                    <AppleSelect
                       value={difficulty}
                       onChange={e => setDifficulty(e.target.value as any)}
-                      className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
+                      className="w-full glass-select text-xs"
                     >
                       <option value="Easy">Easy</option>
                       <option value="Medium">Medium</option>
                       <option value="Hard">Hard</option>
-                    </select>
+                    </AppleSelect>
                   </div>
                 </div>
 
@@ -905,7 +912,7 @@ export default function IdeaVaultView() {
                     placeholder="Any notes..."
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3 text-xs outline-none text-zinc-300 h-16 resize-none"
+                    className="w-full glass-input text-xs h-16"
                   />
                 </div>
 
@@ -932,3 +939,4 @@ export default function IdeaVaultView() {
     </div>
   );
 }
+

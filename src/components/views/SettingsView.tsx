@@ -29,6 +29,16 @@ import { ipc } from "../../lib/ipc";
 import { AI_PROVIDERS, getProviderConfig } from "../../lib/ai-providers";
 import { THEME_PRESETS, ThemePreset, getResolvedPalette } from "../../lib/theme-presets";
 
+import {
+  AppleButton,
+  AppleCard,
+  AppleInput,
+  AppleSelect,
+  AppleTabs,
+  AppleBadge,
+  AppleModal,
+} from "../../components/ui";
+
 type TabId = "ai" | "youtube" | "database" | "appearance";
 
 interface PresetPalette {
@@ -319,7 +329,7 @@ export default function SettingsView() {
   ];
 
   return (
-    <div className="space-y-6 w-full pb-10">
+    <div className="space-y-5 w-full pb-10">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
@@ -352,9 +362,9 @@ export default function SettingsView() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 h-[calc(100vh-210px)] select-none">
+      <div className="flex flex-col gap-4 min-h-[420px] select-none">
         {/* Left tabs selector panel */}
-        <div className="md:col-span-1 border border-slate-200/80 dark:border-white/[0.03] bg-white/70 dark:bg-zinc-950/20 rounded-2xl p-3 flex flex-col gap-1 shrink-0 h-fit">
+        <div className="surface p-1.5 flex flex-wrap items-center gap-1.5 w-fit max-w-full rounded-full">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -362,25 +372,32 @@ export default function SettingsView() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as TabId)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-300 cursor-pointer ${isActive
-                  ? "font-bold shadow-sm"
+                className={`relative flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap ${isActive
+                  ? "font-bold"
                   : isLight ? "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60" : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.02]"
                   }`}
-                style={isActive ? {
-                  backgroundColor: "color-mix(in srgb, var(--primary-color) 12%, transparent)",
-                  border: "1px solid color-mix(in srgb, var(--primary-color) 30%, transparent)",
-                  color: isLight ? "var(--primary-color)" : "color-mix(in srgb, var(--primary-color) 80%, white)"
-                } : undefined}
+                style={{ color: isActive ? (isLight ? "var(--primary-color)" : "color-mix(in srgb, var(--primary-color) 80%, white)") : undefined }}
               >
-                <Icon className="h-4 w-4 shrink-0 transition-colors" style={{ color: isActive ? "var(--primary-color)" : undefined }} />
-                <span>{tab.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="settings-active-tab"
+                    className="absolute inset-0 z-0 rounded-full border"
+                    style={{
+                      backgroundColor: "color-mix(in srgb, var(--primary-color) 12%, transparent)",
+                      borderColor: "color-mix(in srgb, var(--primary-color) 30%, transparent)"
+                    }}
+                    transition={{ type: "spring", stiffness: 440, damping: 34, mass: 0.75 }}
+                  />
+                )}
+                <Icon className="z-10 h-4 w-4 shrink-0 transition-colors" style={{ color: isActive ? "var(--primary-color)" : undefined }} />
+                <span className="z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
 
         {/* Right Content Tab View - Card Style */}
-        <div className="md:col-span-3 h-full overflow-y-auto pr-1">
+        <div className="h-[calc(100vh-245px)] min-h-[340px] overflow-y-auto pr-1">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -388,7 +405,7 @@ export default function SettingsView() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -5 }}
               transition={{ duration: 0.15 }}
-              className="card rounded-2xl p-6 border border-[var(--card-border)] space-y-5 h-full overflow-y-auto"
+              className="card p-5 md:p-6 space-y-5 h-full overflow-y-auto"
             >
               {/* TAB 1: AI MODELS SETUP */}
               {activeTab === "ai" && (
@@ -413,73 +430,53 @@ export default function SettingsView() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-[10px] uppercase font-bold text-zinc-500">AI Provider</label>
-                      <select
-                        value={aiProvider}
-                        onChange={e => handleProviderSelect(e.target.value)}
-                        className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
-                      >
-                        {AI_PROVIDERS.map(p => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[10px] uppercase font-bold text-zinc-500">Target Model Name</label>
-                      </div>
-                      <input
-                        type="text"
-                        value={aiModel}
-                        onChange={e => setAiModel(e.target.value)}
-                        placeholder={currentProviderConfig.placeholderModel}
-                        className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
-                      />
+                    <AppleSelect
+                      value={aiProvider}
+                      onValueChange={setAiProvider}
+                      options={AI_PROVIDERS.map(p => ({ label: p.name, value: p.id }))}
+                    />
+                    <AppleInput
+                      placeholder={currentProviderConfig.placeholderModel}
+                      value={aiModel}
+                      onChange={e => setAiModel(e.target.value)}
+                    />
                       {/* Quick Model Selector Pills */}
                       {currentProviderConfig.popularModels?.length > 0 && (
                         <div className="pt-1.5 flex flex-wrap gap-1.5 items-center">
                           <span className="text-[9px] uppercase font-bold text-zinc-500 mr-1">Quick Select:</span>
                           {currentProviderConfig.popularModels.map(m => (
-                            <button
+                            <AppleButton
                               key={m}
+                              variant="outline"
+                              size="sm"
                               type="button"
                               onClick={() => setAiModel(m)}
-                              className={`text-[10px] px-2 py-0.5 rounded-md border transition ${aiModel === m
-                                ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-600 dark:text-indigo-300 font-medium"
-                                : "bg-slate-100 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.05] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
-                                }`}
                             >
                               {m.split("/").pop()}
-                            </button>
+                            </AppleButton>
                           ))}
                         </div>
                       )}
-                    </div>
                   </div>
 
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] uppercase font-bold text-zinc-500">API Endpoint Base URL</label>
                       {apiEndpoint !== currentProviderConfig.defaultEndpoint && (
-                        <button
+                        <AppleButton
+                          variant="outline"
+                          size="sm"
                           type="button"
                           onClick={() => setApiEndpoint(currentProviderConfig.defaultEndpoint)}
-                          className="text-[10px] text-indigo-500 dark:text-indigo-400 hover:underline"
                         >
                           Reset to default
-                        </button>
+                        </AppleButton>
                       )}
                     </div>
-                    <input
-                      type="text"
+                    <AppleInput
                       value={apiEndpoint}
                       onChange={e => setApiEndpoint(e.target.value)}
                       placeholder={currentProviderConfig.defaultEndpoint}
-                      className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
                     />
                   </div>
 
@@ -489,33 +486,24 @@ export default function SettingsView() {
                         <label className="text-[10px] uppercase font-bold text-zinc-500">
                           API Key / Access Token {currentProviderConfig.requiresKey ? "(Required)" : "(Optional for local)"}
                         </label>
-                        {aiProvider === "openrouter" && (
-                          <a
-                            href="https://openrouter.ai/keys"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[10px] text-indigo-500 dark:text-indigo-400 hover:underline"
-                          >
-                            Get OpenRouter Key &rarr;
-                          </a>
-                        )}
                       </div>
-                      <div className="relative">
-                        <input
+                      <AppleCard variant="glass" className="p-3 rounded-xl border border-white/[0.04]">
+                        <AppleInput
                           type={showApiKey ? "text" : "password"}
                           value={apiKey}
                           onChange={e => setApiKey(e.target.value)}
                           placeholder={currentProviderConfig.keyPlaceholder}
-                          className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl pl-3.5 pr-10 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
                         />
-                        <button
+                        <AppleButton
+                          variant="secondary"
+                          size="sm"
                           type="button"
                           onClick={() => setShowApiKey(!showApiKey)}
-                          className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                          leftIcon={showApiKey ? EyeOff : Eye}
                         >
-                          {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
+                          {showApiKey ? "Hide" : "Show"}
+                        </AppleButton>
+                      </AppleCard>
                     </div>
                   )}
 
@@ -550,6 +538,15 @@ export default function SettingsView() {
                       </div>
                     )}
                   </div>
+                  <AppleCard variant="glass" className="p-3 rounded-xl border border-white/[0.04]">
+                    <AppleButton
+                      type="button"
+                      onClick={handleTestConnection}
+                      disabled={aiTestStatus === "testing"}
+                    >
+                      {aiTestStatus === "testing" ? <RefreshCw className="h-3 w-3 animate-spin" /> : "Test AI Connection"}
+                    </AppleButton>
+                  </AppleCard>
                 </div>
               )}
 
@@ -565,44 +562,43 @@ export default function SettingsView() {
 
                   <div className="space-y-1">
                     <label className="text-[10px] uppercase font-bold text-zinc-500">Channel ID</label>
-                    <input
-                      type="text"
+                    <AppleInput
+                      placeholder="e.g. UCXyYyZzZ..."
                       value={youtubeChannelId}
                       onChange={e => setYoutubeChannelId(e.target.value)}
-                      placeholder="e.g. UCXyYyZzZ..."
-                      className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
                     />
                   </div>
 
                   <div className="space-y-1 relative">
                     <label className="text-[10px] uppercase font-bold text-zinc-500">YouTube Data API Key</label>
                     <div className="relative">
-                      <input
+                      <AppleInput
                         type={showYtKey ? "text" : "password"}
                         value={youtubeApiKey}
                         onChange={e => setYoutubeApiKey(e.target.value)}
                         placeholder="AIzaSy..."
-                        className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl pl-3.5 pr-10 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
                       />
-                      <button
+                      <AppleButton
+                        variant="secondary"
+                        size="sm"
                         type="button"
                         onClick={() => setShowYtKey(!showYtKey)}
-                        className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                        leftIcon={showYtKey ? EyeOff : Eye}
                       >
-                        {showYtKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
+                        {showYtKey ? "Hide" : "Show"}
+                      </AppleButton>
                     </div>
                   </div>
 
-                  <div className="space-y-1">
+                  <AppleCard variant="glass" className="p-3 rounded-xl border border-white/[0.04]">
                     <label className="text-[10px] uppercase font-bold text-zinc-500">Default Upload Description Template</label>
                     <textarea
                       value={defaultDescription}
                       onChange={e => setDefaultDescription(e.target.value)}
                       placeholder="Links, social profiles, affiliate info, default brand text..."
-                      className="w-full bg-slate-100/90 dark:bg-black/30 border border-slate-200/80 dark:border-white/[0.04] rounded-xl p-3 text-xs outline-none text-slate-800 dark:text-zinc-200 h-28 resize-none focus:border-indigo-500/40"
+                      className="w-full bg-transparent p-1.5 resize-none text-sm outline-none text-zinc-300 focus:border-indigo-400/40"
                     />
-                  </div>
+                  </AppleCard>
                 </div>
               )}
 
@@ -618,7 +614,7 @@ export default function SettingsView() {
 
                   <div className="space-y-1">
                     <label className="text-[10px] uppercase font-bold text-zinc-500">Database filepath</label>
-                    <div className="p-3 bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl font-mono text-[9px] text-slate-700 dark:text-zinc-400 select-all leading-relaxed">
+                    <div className="p-3 glass-dropdown font-mono text-[9px] select-all leading-relaxed">
                       {dbPath || "resolving..."}
                     </div>
                   </div>
@@ -808,7 +804,7 @@ export default function SettingsView() {
                             setPaletteId("custom");
                             setPrimaryColor(e.target.value);
                           }}
-                          className="flex-1 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/[0.05] rounded-xl px-3.5 py-1.5 text-xs text-slate-800 dark:text-zinc-200 outline-none"
+                          className="flex-1 glass-input text-xs"
                         />
                       </div>
                     </div>
@@ -832,7 +828,7 @@ export default function SettingsView() {
                             setPaletteId("custom");
                             setSecondaryColor(e.target.value);
                           }}
-                          className="flex-1 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/[0.05] rounded-xl px-3.5 py-1.5 text-xs text-slate-800 dark:text-zinc-200 outline-none"
+                          className="flex-1 glass-input text-xs"
                         />
                       </div>
                     </div>
@@ -844,10 +840,10 @@ export default function SettingsView() {
                       <span className="text-[10px] uppercase font-bold text-zinc-500 flex items-center gap-1.5">
                         <Type className="h-3.5 w-3.5" /> Font Family
                       </span>
-                      <select
+                      <AppleSelect
                         value={fontFamily}
                         onChange={e => setFontFamily(e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/[0.05] rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-zinc-300 outline-none"
+                        className="w-full glass-select text-xs font-semibold"
                       >
                         <option value="Inter">Inter (Sleek Clean Sans)</option>
                         <option value="Outfit">Outfit (Rounded Modern Geometric)</option>
@@ -856,23 +852,23 @@ export default function SettingsView() {
                         <option value="Sora">Sora (Futuristic Geometric)</option>
                         <option value="Mono">JetBrains Mono (Developer Console)</option>
                         <option value="Serif">Playfair Display (Luxury Editorial Serif)</option>
-                      </select>
+                      </AppleSelect>
                     </div>
 
                     <div className="space-y-1">
                       <span className="text-[10px] uppercase font-bold text-zinc-500 flex items-center gap-1.5">
                         <Layout className="h-3.5 w-3.5" /> Font Size Scale
                       </span>
-                      <select
+                      <AppleSelect
                         value={fontSize}
                         onChange={e => setFontSize(e.target.value)}
-                        className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
+                        className="w-full glass-select text-xs font-semibold"
                       >
                         <option value="12px">Compact Ultra (12px)</option>
                         <option value="14px">Sleek Medium (14px - Default)</option>
                         <option value="15px">Comfortable (15px)</option>
                         <option value="16px">Large Scale (16px)</option>
-                      </select>
+                      </AppleSelect>
                     </div>
                   </div>
 
@@ -880,29 +876,29 @@ export default function SettingsView() {
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-1">
                       <label className="text-[10px] uppercase font-bold text-zinc-500">Card Border Stroke</label>
-                      <select
+                      <AppleSelect
                         value={borderWidth}
                         onChange={e => setBorderWidth(e.target.value)}
-                        className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
+                        className="w-full glass-select text-xs font-semibold"
                       >
                         <option value="0px">Border-Free Panels (0px)</option>
                         <option value="1px">Hairline Saturated (1px)</option>
                         <option value="2px">Vibrant Outline (2px)</option>
-                      </select>
+                      </AppleSelect>
                     </div>
 
                     <div className="space-y-1">
                       <label className="text-[10px] uppercase font-bold text-zinc-500">Card Ambient Glow</label>
-                      <select
+                      <AppleSelect
                         value={glowIntensity}
                         onChange={e => setGlowIntensity(e.target.value)}
-                        className="w-full bg-slate-100/90 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.05] rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none"
+                        className="w-full glass-select text-xs font-semibold"
                       >
                         <option value="0.0">No Glow (0%)</option>
                         <option value="0.12">Dim Glow (12%)</option>
                         <option value="0.25">Standard Glow (25%)</option>
                         <option value="0.45">Bright Glow (45%)</option>
-                      </select>
+                      </AppleSelect>
                     </div>
                   </div>
 
@@ -919,3 +915,4 @@ export default function SettingsView() {
     </div >
   );
 }
+

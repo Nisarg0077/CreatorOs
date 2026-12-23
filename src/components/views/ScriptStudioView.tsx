@@ -157,23 +157,23 @@ export default function ScriptStudioView() {
   if (!activeIdea) {
     return (
       <div className="h-[calc(100vh-150px)] flex flex-col items-center justify-center text-center p-8 select-none">
-        <div className="p-4 rounded-full bg-white/[0.02] border border-white/[0.04] text-zinc-500 mb-4 animate-pulse">
+        <div className="p-4 rounded-full glass border border-white/[0.04] dark:border-white/[0.08] text-zinc-500 dark:text-zinc-300 mb-4 animate-pulse">
           <PenTool className="h-10 w-10 text-indigo-400" />
         </div>
-        <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
-        <p className="text-xs text-zinc-500 max-w-sm mt-2 leading-relaxed">
+        <h2 className="text-sm font-bold text-zinc-300 dark:text-white uppercase tracking-widest">No Active Video Scope</h2>
+        <p className="text-xs text-zinc-500 dark:text-zinc-300 max-w-sm mt-2 leading-relaxed">
           Script drafting workspace is tied contextually to individual videos. Select a video from the active project list below to open the editor:
         </p>
 
         <div className="mt-6 w-full max-w-md space-y-2">
           {ideas.length === 0 ? (
-            <p className="text-[10px] text-zinc-600 font-mono">Create an idea in the Idea Vault to start drafting.</p>
+            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">Create an idea in the Idea Vault to start drafting.</p>
           ) : (
             ideas.slice(0, 4).map((idea) => (
               <button
                 key={idea.id}
                 onClick={() => setActiveIdea(idea)}
-                className="w-full flex items-center justify-between p-3.5 bg-white/[0.02] border border-white/[0.04] hover:border-indigo-500/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
+                className="w-full flex items-center justify-between p-3.5 glass border border-white/[0.04] dark:border-white/[0.08] hover:border-indigo-500/30 rounded-xl text-left text-xs font-semibold text-zinc-300 dark:text-zinc-200 hover:text-white transition group"
               >
                 <span className="truncate pr-2">🎬 {idea.title}</span>
                 <span className="text-[9px] uppercase font-mono text-indigo-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
@@ -201,18 +201,18 @@ export default function ScriptStudioView() {
               Scope: {activeIdea.title}
             </span>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">Draft outlines, hooks, and body details. Leverage AI rewriting options, and autosave script progress.</p>
+          <p className="text-xs text-zinc-400 dark:text-zinc-300 mt-1">Draft outlines, hooks, and body details. Leverage AI rewriting options, and autosave script progress.</p>
         </div>
 
         <div className="flex items-center gap-2.5">
           {/* Status Indicator */}
-          <div className="text-[9px] uppercase tracking-wider font-mono font-bold text-zinc-500 bg-white/[0.01] border border-white/[0.04] px-3 py-1.5 rounded-xl">
+          <div className="text-[9px] uppercase tracking-wider font-mono font-bold text-zinc-500 dark:text-zinc-300 bg-white/[0.01] dark:bg-white/[0.02] border border-white/[0.04] dark:border-white/[0.08] px-3 py-1.5 rounded-xl">
             {isSaving ? "Autosaving..." : "All changes saved"}
           </div>
 
           {/* Duration estimated */}
-          <div className="flex items-center gap-1 text-[10px] bg-white/[0.02] border border-white/[0.04] px-3 py-1.5 rounded-xl text-zinc-400 font-medium">
-            <Clock className="h-3.5 w-3.5 text-zinc-500" />
+          <div className="flex items-center gap-1 text-[10px] bg-white/[0.02] dark:bg-white/[0.03] border border-white/[0.04] dark:border-white/[0.08] px-3 py-1.5 rounded-xl text-zinc-400 dark:text-zinc-300 font-medium">
+            <Clock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
             <span>Est. Duration: {formatDuration(readingTime)}</span>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function ScriptStudioView() {
               className="bg-transparent border-0 outline-none text-sm font-bold text-white w-[80%] focus:border-b focus:border-white/10"
               placeholder="Script Title..."
             />
-            <div className="text-[10px] text-zinc-500 font-bold font-mono">
+            <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-bold font-mono">
               {wordCount} words
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function ScriptStudioView() {
             value={scriptContent}
             onChange={e => setScriptContent(e.target.value)}
             placeholder="Start drafting your YouTube script..."
-            className="flex-1 w-full bg-transparent outline-none border-0 text-xs text-zinc-200 leading-relaxed font-mono resize-none overflow-y-auto pr-2 select-text"
+            className="flex-1 w-full bg-transparent outline-none border-0 text-xs text-zinc-200 dark:text-zinc-100 leading-relaxed font-mono resize-none overflow-y-auto pr-2 select-text"
           />
         </div>
 
@@ -251,29 +251,29 @@ export default function ScriptStudioView() {
 
           {/* AI options presets */}
           <div className="flex flex-col gap-2 shrink-0">
-            <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-500">Preset Scripts Actions</span>
+            <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-500 dark:text-zinc-300">Preset Scripts Actions</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => handleAiAction("rewrite")}
-                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 dark:text-zinc-200 px-3 py-2 rounded-xl transition duration-300"
               >
                 🪄 Rewrite Conversational
               </button>
               <button
                 onClick={() => handleAiAction("hook")}
-                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 dark:text-zinc-200 px-3 py-2 rounded-xl transition duration-300"
               >
                 🪝 Suggest Hooks
               </button>
               <button
                 onClick={() => handleAiAction("broll")}
-                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 dark:text-zinc-200 px-3 py-2 rounded-xl transition duration-300"
               >
                 🎬 Visual B-Roll Suggest
               </button>
               <button
                 onClick={() => handleAiAction("cta")}
-                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 dark:text-zinc-200 px-3 py-2 rounded-xl transition duration-300"
               >
                 📣 Generate CTA Hook
               </button>
@@ -282,19 +282,19 @@ export default function ScriptStudioView() {
 
           {/* Custom prompt */}
           <div className="flex flex-col gap-2 shrink-0">
-            <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-500">Custom scripting Prompt</span>
+            <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-500 dark:text-zinc-300">Custom scripting Prompt</span>
             <div className="flex gap-2">
               <input
                 type="text"
                 placeholder="Ask AI e.g. Suggest joke, explain grid..."
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
-                className="flex-1 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none"
+                className="flex-1 glass-input text-xs"
               />
               <button
                 onClick={() => handleAiAction("custom")}
                 disabled={aiLoading || !prompt.trim()}
-                className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/40 text-white rounded-xl px-3 py-1.5 text-xs font-semibold shadow-[0_4px_10px_rgba(99,102,241,0.2)] transition"
+                className="glass-button-primary text-xs font-semibold"
               >
                 Ask
               </button>
@@ -303,7 +303,7 @@ export default function ScriptStudioView() {
 
           {/* AI Result */}
           {aiLoading ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-zinc-500 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
+            <div className="flex-1 flex flex-col items-center justify-center p-6 text-zinc-500 dark:text-zinc-300 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
               <RefreshCw className="h-6 w-6 text-indigo-500 animate-spin" />
               <span className="text-[10px] font-mono">Running local LLM doctor...</span>
             </div>
@@ -314,7 +314,7 @@ export default function ScriptStudioView() {
                   <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-wider">AI Suggestion</span>
                   <button
                     onClick={handleCopyResult}
-                    className="flex items-center gap-1 text-[9px] text-zinc-400 hover:text-zinc-200 transition"
+                    className="flex items-center gap-1 text-[9px] text-zinc-400 hover:text-zinc-200 dark:text-zinc-300 dark:hover:text-white transition"
                   >
                     {copied ? (
                       <>
@@ -329,14 +329,14 @@ export default function ScriptStudioView() {
                     )}
                   </button>
                 </div>
-                <p className="text-[10px] text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap select-text">
+                <p className="text-[10px] text-zinc-300 dark:text-zinc-200 leading-relaxed font-mono whitespace-pre-wrap select-text">
                   {aiResult}
                 </p>
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-zinc-500 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
-              <ListTodo className="h-8 w-8 text-zinc-700 animate-pulse" />
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-zinc-500 dark:text-zinc-300 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
+              <ListTodo className="h-8 w-8 text-zinc-500 dark:text-zinc-400 animate-pulse" />
               <span className="text-[10px] leading-normal font-sans">
                 Choose a preset action or run a custom prompt. The AI parses the active editor viewport text and generates custom additions.
               </span>

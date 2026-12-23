@@ -1,4 +1,5 @@
 "use client";
+import { AppleSelect } from "../../components/ui";
 
 import React, { useState, useEffect } from "react";
 import { 
@@ -197,15 +198,15 @@ export default function ResearchWorkspaceView() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-[10px] uppercase font-bold text-zinc-500">Source Type</label>
-                <select
+                <AppleSelect
                   value={type}
                   onChange={e => setType(e.target.value as any)}
-                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
+                  className="w-full glass-select text-xs"
                 >
                   <option value="link">Web Link Bookmark</option>
                   <option value="text">Copied Snippet Text</option>
                   <option value="note">My Brainstorm Note</option>
-                </select>
+                </AppleSelect>
               </div>
               <div className="space-y-1">
                 <label className="text-[10px] uppercase font-bold text-zinc-500">Title / Topic *</label>
@@ -215,7 +216,7 @@ export default function ResearchWorkspaceView() {
                   placeholder="e.g. CSS nesting standard guidelines"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
             </div>
@@ -228,7 +229,7 @@ export default function ResearchWorkspaceView() {
                   placeholder="https://..."
                   value={url}
                   onChange={e => setUrl(e.target.value)}
-                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full glass-input text-xs"
                 />
               </div>
             )}
@@ -240,7 +241,7 @@ export default function ResearchWorkspaceView() {
                 placeholder="Paste reference text, copied posts, links summary, transcript excerpts..."
                 value={content}
                 onChange={e => setContent(e.target.value)}
-                className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl p-3.5 text-xs outline-none text-zinc-300 focus:border-indigo-500/30 transition-all h-24 resize-none"
+                className="w-full glass-input text-xs"
               />
             </div>
 
@@ -248,13 +249,13 @@ export default function ResearchWorkspaceView() {
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="border border-white/5 text-zinc-400 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-white/[0.03] transition"
+                className="glass-button-secondary text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition"
+                className="glass-button-primary text-xs font-semibold"
               >
                 Log Source
               </button>
@@ -388,3 +389,4 @@ export default function ResearchWorkspaceView() {
     </div>
   );
 }
+

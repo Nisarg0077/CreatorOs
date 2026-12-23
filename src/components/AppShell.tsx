@@ -1,4 +1,5 @@
 "use client";
+import { AppleSelect } from "./ui";
 
 import React, { useEffect, useState } from "react";
 import { useStore } from "../hooks/useStore";
@@ -338,7 +339,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="titlebar-drag absolute top-0 left-0 right-0 h-9 z-50 pointer-events-none" />
 
       {/* Sidebar */}
-      <aside className="w-64 border-r border-[var(--card-border)] bg-[var(--card-bg)] flex flex-col h-full z-40 select-none">
+      <aside className="w-64 border-r border-[var(--card-border)] bg-[var(--card-bg)]/75 backdrop-blur-2xl flex flex-col h-full z-40 select-none shadow-[12px_0_40px_-36px_rgba(0,0,0,0.65)]">
         {/* Top titlebar spacer */}
         <div className="h-10 w-full shrink-0" />
 
@@ -375,25 +376,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <span className="text-[8px] uppercase tracking-widest font-bold text-slate-500 dark:text-zinc-300 px-1 flex items-center gap-1">
               <FolderOpen className="h-2.5 w-2.5" style={{ color: themePrimary }} /> Workspace Project
             </span>
-            <select
+            <AppleSelect
               value={activeProject?.id || ""}
               onChange={(e) => selectProject(e.target.value)}
-              className="w-full h-8 bg-[var(--card-bg)]/60 dark:bg-white/[0.03] border border-[var(--card-border)] rounded-xl px-3 py-0 text-xs font-bold text-slate-800 dark:text-zinc-200 outline-none hover:bg-[var(--card-bg)]/75 dark:hover:bg-white/[0.06] transition"
+              className="w-full h-8 glass-select font-bold text-[10px]"
             >
               {projects.map((proj) => (
                 <option key={proj.id} value={proj.id} className="bg-white dark:bg-[#0e0e13] text-slate-800 dark:text-zinc-200 font-sans">
                   📁 {proj.name}
                 </option>
               ))}
-            </select>
+            </AppleSelect>
             <button
               onClick={() => setIsNewProjectModalOpen(true)}
-              className="w-full h-8 flex items-center justify-center gap-1.5 rounded-xl text-[10px] font-bold tracking-wider uppercase transition cursor-pointer"
-              style={{
-                backgroundColor: `color-mix(in srgb, ${themePrimary} 12%, transparent)`,
-                border: `1px solid color-mix(in srgb, ${themePrimary} 25%, transparent)`,
-                color: themePrimary,
-              }}
+              className="w-full h-8 flex items-center justify-center gap-1.5 glass-button-primary text-[10px] font-bold tracking-wider uppercase"
               title="Create New Project"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -406,13 +402,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-4 mb-4 shrink-0 titlebar-no-drag">
           <button
             onClick={() => setSearchOpen(true)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)]/60 dark:bg-white/[0.03] hover:bg-[var(--card-bg)]/75 dark:hover:bg-white/[0.06] transition-all duration-300 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs shadow-inner"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl glass-button-secondary hover:backdrop-blur transition-all duration-300 text-xs"
           >
             <div className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5 text-zinc-400" />
               <span className="font-semibold">Search Command</span>
             </div>
-            <kbd className="text-[9px] font-mono bg-[var(--card-bg)]/70 dark:bg-white/[0.05] border border-[var(--card-border)] rounded px-1.5 py-0.5 text-slate-600 dark:text-zinc-300 shadow-sm font-bold">
+            <kbd className="text-[9px] font-mono glass-button-secondary !px-1.5 !py-0.5 !text-xs !font-bold">
               ⌘K
             </kbd>
           </button>
@@ -428,26 +424,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.viewId}
                 onClick={() => setActiveView(item.viewId)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 relative group ${
-                  isActive 
-                    ? "rounded-l-none font-bold" 
-                    : isLight
-                      ? "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
-                      : "text-zinc-300 hover:text-white hover:bg-white/[0.04]"
+                  isActive
+                    ? "rounded-l-none font-bold glass-button-primary"
+                    : "glass-button-secondary hover:backdrop-blur"
                 }`}
                 style={isActive ? {
-                  backgroundColor: `color-mix(in srgb, ${themePrimary} 15%, transparent)`,
                   borderLeft: `2.5px solid ${themePrimary}`,
-                  color: isLight ? themePrimary : `color-mix(in srgb, ${themePrimary} 80%, white)`,
                 } : undefined}
               >
                 {isActive && (
-                  <div 
-                    className="absolute right-3 w-1.5 h-1.5 rounded-full blur-[0.5px]" 
+                  <div
+                    className="absolute right-3 w-1.5 h-1.5 rounded-full blur-[0.5px]"
                     style={{ backgroundColor: themePrimary, boxShadow: `0 0 8px ${themePrimary}` }}
                   />
                 )}
-                <Icon 
-                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:scale-105" 
+                <Icon
+                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:scale-105"
                   style={{ color: isActive ? themePrimary : undefined }}
                 />
                 <span>{item.label}</span>
@@ -467,7 +459,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {/* Sun / Moon Toggle */}
             <button
               onClick={handleToggleTheme}
-              className="p-1 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]/70 dark:bg-[var(--card-bg)]/80 hover:bg-[var(--card-bg)]/85 dark:hover:bg-[var(--card-bg)]/90 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+              className="p-1 rounded-lg glass-button-secondary hover:backdrop-blur"
               title={isLight ? "Dark Mode" : "Light Mode"}
             >
               {isLight ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
@@ -488,10 +480,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Panel View Container */}
       <main className="flex-1 flex flex-col h-full overflow-hidden relative z-10 bg-transparent">
         {/* Top Navbar Header */}
-        <header className="h-14 border-b border-[var(--card-border)] bg-[var(--card-bg)]/80 dark:bg-[var(--card-bg)]/90 flex items-center justify-between px-8 shrink-0 select-none titlebar-no-drag mt-9">
-          <div className="flex items-center gap-3">
+        <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 px-5 pt-2 sm:px-8 select-none titlebar-no-drag">
+          <div className="glass-dropdown flex min-w-0 items-center gap-2.5 rounded-full px-4 py-2.5 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.75)]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: themePrimary, boxShadow: `0 0 12px ${themePrimary}` }} />
             <span 
-              className="text-xs uppercase tracking-widest font-extrabold font-mono"
+              className="truncate text-[11px] uppercase tracking-[0.16em] font-bold font-mono"
               style={{ color: themePrimary }}
             >
               {menuItems.find((item) => item.viewId === activeView)?.label || "Workspace"}
@@ -500,26 +493,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Active Video Context Selector */}
           {activeProject && (
-            <div className="flex items-center gap-2 bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.04] px-3 py-1 rounded-xl">
-              <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-zinc-300 font-mono">Scope:</span>
-              <select
+            <div className="glass-dropdown flex max-w-[min(52vw,440px)] items-center gap-2 rounded-full px-3.5 py-2 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.75)] sm:px-4">
+              <span className="shrink-0 text-[9px] uppercase tracking-wider font-bold text-slate-500 dark:text-zinc-300 font-mono">Scope</span>
+              <AppleSelect
                 value={activeIdea?.id || ""}
                 onChange={(e) => {
                   const idea = ideas.find(i => i.id === e.target.value) || null;
                   setActiveIdea(idea);
                 }}
-                className="bg-transparent text-[10px] font-extrabold outline-none transition cursor-pointer"
+                className="glass-select min-w-0 max-w-[min(42vw,340px)] !rounded-full !border-transparent !bg-transparent !py-0.5 !text-[var(--text-main)] text-[11px] font-semibold cursor-pointer"
                 style={{ color: themePrimary }}
               >
-                <option value="" className="bg-white dark:bg-[#0e0e13] text-zinc-500">
-                  Select a video context...
-                </option>
                 {ideas.map((idea) => (
-                  <option key={idea.id} value={idea.id} className="bg-white dark:bg-[#0e0e13] text-slate-800 dark:text-zinc-200">
-                    🎬 {idea.title} [{idea.status}]
+                  <option key={idea.id} value={idea.id} className="glass-select">
+                    {idea.title || idea.id}
                   </option>
                 ))}
-              </select>
+              </AppleSelect>
             </div>
           )}
         </header>
@@ -532,32 +522,34 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSearchOpen(false)}
-              className="absolute inset-0 bg-black/50 dark:bg-black/60 z-50 flex items-start justify-center pt-24"
+              className="fixed inset-0 bg-[var(--glass-overlay-backdrop)] dark:bg-[var(--glass-overlay-backdrop-dark)] z-50 flex items-start justify-center pt-24"
             >
               <motion.div
                 initial={{ scale: 0.95, y: -20 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.95, y: -20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg bg-[var(--card-bg)]/95 dark:bg-[#0e0e13]/90 border border-[var(--card-border)] rounded-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden"
+                className="w-full max-w-lg glass-modal border rounded-2xl shadow-[var(--glass-shadow)] overflow-hidden"
               >
-                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-white/[0.04]">
-                  <Search className="h-4.5 w-4.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                  <input 
-                    type="text" 
+                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--card-border)]">
+                  <Search className="h-4.5 w-4.5 text-zinc-400 dark:text-zinc-300 shrink-0" />
+                  <input
+                    type="text"
                     placeholder="Search anything (ideas, scripts, notes)..."
-                    className="w-full bg-transparent border-0 outline-none text-sm text-slate-800 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500"
+                    className="w-full glass-input text-sm px-3 py-2"
                     autoFocus
                   />
-                  <button 
+                  <button
                     onClick={() => setSearchOpen(false)}
-                    className="text-[9px] font-mono font-bold bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.06] rounded px-1.5 py-0.5 text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    className="text-[9px] font-mono font-bold glass-button-secondary !px-1.5 !py-0.5 !text-xs !font-bold"
                   >
                     ESC
                   </button>
                 </div>
-                <div className="p-5 text-center text-xs text-zinc-400 dark:text-zinc-500">
-                  Global search indexing database...
+                <div className="p-5 glass-dropdown">
+                  <div className="text-center text-xs">
+                    <p className="text-zinc-400 dark:text-zinc-300">Global search indexing database...</p>
+                  </div>
                 </div>
               </motion.div>
             </motion.div>
@@ -572,23 +564,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsNewProjectModalOpen(false)}
-              className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4 titlebar-no-drag"
+              className="fixed inset-0 bg-[var(--glass-modal-backdrop)] dark:bg-[var(--glass-modal-backdrop-dark)] z-50 flex items-center justify-center p-4 titlebar-no-drag"
             >
               <motion.div
                 initial={{ scale: 0.95, y: 15 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.95, y: 15 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-[var(--card-bg)]/95 dark:bg-[#0e0e13]/90 border border-[var(--card-border)] rounded-2xl p-6 space-y-4 shadow-2xl"
+                className="w-full max-w-md glass-modal border p-6 space-y-4"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/[0.04]">
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5 font-sans">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--card-border)]">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5 font-sans">
                     <FolderOpen className="h-4.5 w-4.5 text-indigo-500" />
                     <span>Create Workspace Project</span>
                   </h3>
-                  <button 
+                  <button
                     onClick={() => setIsNewProjectModalOpen(false)}
-                    className="text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 text-xs font-bold"
+                    className="glass-button-secondary !px-2 !py-1 !text-xs !font-bold"
                   >
                     Close
                   </button>
@@ -596,25 +588,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
                 <form onSubmit={handleCreateProjectSubmit} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-zinc-500 font-sans">Project Channel Name *</label>
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-sans">Project Channel Name *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Design vlog channel"
                       value={newProjectName}
                       onChange={e => setNewProjectName(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#050508]/80 border border-slate-200 dark:border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-zinc-200 outline-none focus:border-indigo-500/40 font-sans"
+                      className="w-full glass-input px-3.5 py-2 text-xs text-slate-800 dark:text-zinc-200 font-sans"
                       autoFocus
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-zinc-500 font-sans">Overview Description</label>
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-sans">Overview Description</label>
                     <textarea
                       placeholder="Describe content target or channel category..."
                       value={newProjectDesc}
                       onChange={e => setNewProjectDesc(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#050508]/60 border border-slate-200 dark:border-white/[0.04] rounded-xl p-3 text-xs outline-none text-slate-800 dark:text-zinc-300 h-20 resize-none font-sans"
+                      className="w-full glass-input min-h-[80px] p-3 text-xs resize-none font-sans"
                     />
                   </div>
 
@@ -622,13 +614,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <button
                       type="button"
                       onClick={() => setIsNewProjectModalOpen(false)}
-                      className="border border-slate-200 dark:border-white/5 text-slate-600 dark:text-zinc-400 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-white/[0.03] transition font-sans"
+                      className="glass-button-secondary"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-[0_4px_12px_rgba(99,102,241,0.2)] transition font-sans"
+                      className="glass-button-primary"
                     >
                       Create Project
                     </button>
@@ -640,10 +632,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
 
         {/* View container */}
-        <div className="flex-1 overflow-y-auto px-8 py-6">
+        <div key={activeView} className="flex-1 overflow-y-auto px-8 py-7">
           {children}
         </div>
       </main>
     </div>
   );
 }
+

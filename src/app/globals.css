@@ -1,6 +1,187 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
+.glass-modal {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: rgba(18, 19, 27, 0.96);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 24%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 28px 80px -28px rgba(0, 0, 0, 0.88), 0 0 40px -28px color-mix(in srgb, var(--primary-color) 35%, transparent);
+  backdrop-filter: blur(28px) saturate(1.18);
+  -webkit-backdrop-filter: blur(28px) saturate(1.18);
+}
+
+.light .glass-modal,
+.light-theme .glass-modal {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+}
+
+.dark .glass-modal,
+.dark-theme .glass-modal {
+  background: rgba(18, 19, 27, 0.96);
+  color: #f4f4f5;
+}
+
+/* Shared motion and typography foundation */
+:root {
+  --ui-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ui-duration: 180ms;
+}
+
+body {
+  letter-spacing: -0.008em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+button:not(:disabled),
+a,
+input,
+textarea,
+select {
+  transition-timing-function: var(--ui-ease);
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary-color) 78%, white);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Refined shared surfaces and readable controls */
+html {
+  background-image: radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--primary-color) 9%, transparent), transparent 34%);
+  background-attachment: fixed;
+}
+
+.card,
+.liquid-card,
+.surface {
+  background: color-mix(in srgb, var(--card-bg) 84%, transparent);
+  border: 1px solid var(--card-border);
+  border-radius: 1rem;
+  box-shadow: 0 12px 36px -28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--primary-color) 28%, var(--card-border));
+}
+
+.glass-input,
+.glass-select,
+.liquid-input {
+  color: var(--text-main) !important;
+  background: color-mix(in srgb, var(--card-bg) 92%, transparent) !important;
+  border-color: color-mix(in srgb, var(--card-border) 85%, var(--text-sub)) !important;
+}
+
+.glass-input:focus,
+.glass-select:focus,
+.liquid-input:focus {
+  background: var(--card-bg) !important;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 22%, transparent) !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+.glass-input::placeholder {
+  color: color-mix(in srgb, var(--text-sub) 88%, var(--text-main)) !important;
+  opacity: 1;
+}
+
+.dark .glass-select option,
+.dark-theme .glass-select option {
+  background-color: #171821 !important;
+  color: #f4f4f5 !important;
+}
+
+/* Consistent native select menu colors across the app (including OS popups). */
+select {
+  accent-color: var(--primary-color);
+  color-scheme: dark;
+}
+
+.light select {
+  color-scheme: light;
+}
+
+select option,
+select optgroup {
+  padding: 0.65rem 0.75rem;
+  background-color: #171821;
+  color: #f4f4f5;
+  font-size: 0.875rem;
+}
+
+.light select option,
+.light-theme select option,
+.light select optgroup,
+.light-theme select optgroup {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+select option:checked {
+  background: color-mix(in srgb, var(--primary-color) 24%, #171821);
+  color: #ffffff;
+}
+
+.light select option:checked,
+.light-theme select option:checked {
+  background: color-mix(in srgb, var(--primary-color) 18%, white);
+  color: #0f172a;
+}
+
+/* The idea inspector needs fields with enough contrast against its modal surface. */
+.glass-modal .glass-input,
+.glass-modal .glass-select {
+  min-height: 2.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background-color: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #f4f4f5 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.glass-modal textarea.glass-input {
+  min-height: 7rem;
+  line-height: 1.55;
+}
+
+.glass-modal .glass-input:focus,
+.glass-modal .glass-select:focus {
+  background-color: rgba(255, 255, 255, 0.085) !important;
+  border-color: color-mix(in srgb, var(--primary-color) 60%, white) !important;
+}
+
+.glass-modal label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #a1a1aa;
+  letter-spacing: 0.06em;
+}
+
+/* The workspace header is a transparent canvas for its floating controls. */
+main > header {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 @layer base {
   :root,
   .dark,

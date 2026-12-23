@@ -601,7 +601,7 @@ export default function DashboardView() {
                   placeholder="Ask local AI to draft outlines, hooks, titles..."
                   value={promptInput}
                   onChange={e => setPromptInput(e.target.value)}
-                  className="w-full bg-[var(--card-bg)]/80 dark:bg-[var(--card-bg)]/60 border border-[var(--card-border)] focus:border-[var(--primary-color)] rounded-xl p-3 text-xs outline-none text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-400 transition resize-none h-24"
+                  className="w-full glass-input text-xs h-24"
                 />
                 <button
                   type="submit"

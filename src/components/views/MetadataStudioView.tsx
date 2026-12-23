@@ -353,30 +353,34 @@ export default function MetadataStudioView() {
         </div>
 
         {/* Sub-tabs Switcher */}
-        <div className="bg-[var(--card-bg)] border border-[var(--card-border)] p-1 rounded-xl flex gap-1 text-[10px] font-semibold text-zinc-400 select-none">
+        <div className="surface p-1 rounded-full flex flex-wrap gap-1 text-[10px] font-semibold text-zinc-400 select-none">
           <button
             onClick={() => setActiveSubTab("preview")}
-            className={`px-3 py-1.5 rounded-lg transition-all ${activeSubTab === "preview" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+            className={`relative px-3 py-1.5 rounded-full transition-all ${activeSubTab === "preview" ? "text-white" : "hover:text-zinc-200"}`}
           >
-            Feed Simulator
+            {activeSubTab === "preview" && <motion.span layoutId="metadata-active-tab" className="absolute inset-0 z-0 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+            <span className="relative z-10">Feed Simulator</span>
           </button>
           <button
             onClick={() => setActiveSubTab("keyword")}
-            className={`px-3 py-1.5 rounded-lg transition-all ${activeSubTab === "keyword" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+            className={`relative px-3 py-1.5 rounded-full transition-all ${activeSubTab === "keyword" ? "text-white" : "hover:text-zinc-200"}`}
           >
-            Keyword Discovery
+            {activeSubTab === "keyword" && <motion.span layoutId="metadata-active-tab" className="absolute inset-0 z-0 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+            <span className="relative z-10">Keyword Discovery</span>
           </button>
           <button
             onClick={() => setActiveSubTab("seo")}
-            className={`px-3 py-1.5 rounded-lg transition-all ${activeSubTab === "seo" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+            className={`relative px-3 py-1.5 rounded-full transition-all ${activeSubTab === "seo" ? "text-white" : "hover:text-zinc-200"}`}
           >
-            AI Title & Chapters
+            {activeSubTab === "seo" && <motion.span layoutId="metadata-active-tab" className="absolute inset-0 z-0 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+            <span className="relative z-10">AI Title & Chapters</span>
           </button>
           <button
             onClick={() => setActiveSubTab("checklist")}
-            className={`px-3 py-1.5 rounded-lg transition-all ${activeSubTab === "checklist" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+            className={`relative px-3 py-1.5 rounded-full transition-all ${activeSubTab === "checklist" ? "text-white" : "hover:text-zinc-200"}`}
           >
-            Checklists Console
+            {activeSubTab === "checklist" && <motion.span layoutId="metadata-active-tab" className="absolute inset-0 z-0 rounded-full bg-indigo-600" transition={{ type: "spring", stiffness: 440, damping: 34 }} />}
+            <span className="relative z-10">Checklists Console</span>
           </button>
         </div>
       </div>
@@ -795,7 +799,7 @@ export default function MetadataStudioView() {
                 <textarea
                   value={scriptSnippet}
                   onChange={e => setScriptSnippet(e.target.value)}
-                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] focus:border-indigo-500/20 rounded-xl p-3 text-xs outline-none text-zinc-300 h-28 resize-none font-mono"
+                  className="w-full glass-input text-xs h-28 font-mono"
                 />
 
                 {aiChapters && (
