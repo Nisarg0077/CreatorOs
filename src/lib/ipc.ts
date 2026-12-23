@@ -192,7 +192,7 @@ const MOCK_SETTINGS: Settings = {
   apiEndpoint: "http://127.0.0.1:11434",
   apiKey: null,
   defaultDescription: "Subscribe for more coding and tech content!",
-  brandColors: JSON.stringify(["#6366f1", "#09090b", "#1f1f23"]),
+  brandColors: JSON.stringify({ paletteId: "classic", primary: "#6366f1", secondary: "#020204" }),
   brandFonts: JSON.stringify({ channelId: "UCmockChannel123", apiKey: "AIzaSyMockKey" }),
   updatedAt: new Date().toISOString(),
 };
@@ -306,12 +306,12 @@ export const ipc = {
     chat: async (prompt: string): Promise<string> => {
       if (isElectron) return (window as any).electron.ai.chat(prompt);
       await new Promise(resolve => setTimeout(resolve, 800));
-      return `Offline Mode Prompt reply: Yes, I heard your prompt: "${prompt}". To get dynamic local AI results, please run this inside the built CreatorOS desktop app with Ollama running.`;
+      return `[${MOCK_SETTINGS.aiProvider.toUpperCase()} / ${MOCK_SETTINGS.aiModel}] Received prompt: "${prompt}". Live AI completions are active inside the CreatorOS Electron app.`;
     },
     testConnection: async (config: { provider: string; endpoint: string; model: string; key: string }): Promise<{ success: boolean; message: string }> => {
       if (isElectron) return (window as any).electron.ai.testConnection(config);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      return { success: true, message: `Connected successfully! Target model '${config.model}' mock loaded inside Browser Mode.` };
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return { success: true, message: `Connected successfully! Model '${config.model}' via ${config.provider} verified in preview mode.` };
     }
   },
   db: {

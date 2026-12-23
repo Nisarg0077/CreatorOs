@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Outfit, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { 
+  Inter, 
+  Outfit, 
+  Plus_Jakarta_Sans, 
+  Space_Grotesk, 
+  Sora, 
+  JetBrains_Mono, 
+  Playfair_Display 
+} from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,6 +18,21 @@ const inter = Inter({
 const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-outfit",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+});
+
+const space = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
 });
 
 const mono = JetBrains_Mono({
@@ -33,8 +56,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} ${outfit.variable} ${mono.variable} ${serif.variable} antialiased text-foreground bg-[#010102]`}>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body suppressHydrationWarning className={`${inter.variable} ${outfit.variable} ${jakarta.variable} ${space.variable} ${sora.variable} ${mono.variable} ${serif.variable} antialiased text-foreground bg-[var(--bg-canvas,#020204)] transition-colors duration-300`}>
         {children}
       </body>
     </html>

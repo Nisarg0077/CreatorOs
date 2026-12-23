@@ -7,6 +7,9 @@ const nextConfig = {
   },
   // Ensure we don't try to use server features
   trailingSlash: true,
+  experimental: {
+    agentUpgrade: 'security',
+  },
 };
 
 export default nextConfig;

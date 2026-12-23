@@ -129,24 +129,26 @@ export default function IdeaVaultView() {
       {/* Header */}
       <div className="flex items-center justify-between select-none">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Lightbulb className="h-5 w-5 text-amber-400" />
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <Lightbulb className="h-5 w-5 text-amber-500 dark:text-amber-400" />
             <span>Idea Vault & Content Board</span>
           </h1>
-          <p className="text-xs text-zinc-400">Map, prioritize, and monitor the lifecycle stages of your YouTube videos.</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-400">Map, prioritize, and monitor the lifecycle stages of your YouTube videos.</p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="bg-white/[0.02] border border-white/[0.04] p-1 rounded-xl flex gap-1 text-[10px] font-semibold text-zinc-400">
+          <div className="bg-[var(--card-bg)]/60 dark:bg-white/[0.02] border border-[var(--card-border)] p-1 rounded-xl flex gap-1 text-[10px] font-semibold text-slate-600 dark:text-zinc-400">
             <button
               onClick={() => setViewType("board")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${viewType === "board" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${viewType === "board" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-zinc-200"}`}
+              style={viewType === "board" ? { backgroundColor: "var(--primary-color)" } : undefined}
             >
               Content Board
             </button>
             <button
               onClick={() => setViewType("list")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${viewType === "list" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${viewType === "list" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-zinc-200"}`}
+              style={viewType === "list" ? { backgroundColor: "var(--primary-color)" } : undefined}
             >
               List View
             </button>
@@ -154,7 +156,11 @@ export default function IdeaVaultView() {
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-[0_4px_12px_rgba(99,102,241,0.25)] transition duration-300"
+            className="flex items-center gap-1.5 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition duration-300 cursor-pointer hover:brightness-110"
+            style={{
+              backgroundColor: "var(--primary-color)",
+              boxShadow: "0 4px 16px color-mix(in srgb, var(--primary-color) 35%, transparent)"
+            }}
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Idea</span>
@@ -170,13 +176,13 @@ export default function IdeaVaultView() {
             return (
               <div
                 key={status}
-                className="w-72 shrink-0 flex flex-col h-full bg-zinc-950/20 border border-white/[0.03] rounded-2xl p-3 overflow-hidden backdrop-blur-sm"
+                className="w-72 shrink-0 flex flex-col h-full bg-[var(--card-bg)]/60 dark:bg-zinc-950/20 border border-[var(--card-border)] rounded-2xl p-3 overflow-hidden"
               >
                 {/* Column Header */}
                 <div className="flex items-center justify-between mb-3 px-1 shrink-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-zinc-200 uppercase tracking-wider">{status}</span>
-                    <span className="text-[10px] font-mono text-zinc-500 bg-white/[0.02] border border-white/[0.04] px-1.5 py-0.5 rounded font-bold">
+                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">{status}</span>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 bg-white/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.04] px-1.5 py-0.5 rounded font-bold">
                       {statusIdeas.length}
                     </span>
                   </div>
@@ -191,7 +197,7 @@ export default function IdeaVaultView() {
                         setSelectedIdea(idea);
                         setInspectorTab("concept");
                       }}
-                      className={`liquid-card rounded-2xl p-4.5 border border-white/[0.03] hover:border-white/[0.08] flex flex-col gap-3.5 cursor-pointer relative group transition-all duration-300 ${
+                      className={`card rounded-2xl p-4.5 border border-[var(--card-border)] hover:shadow-md transition-all duration-300 ${
                         activeIdea?.id === idea.id ? "border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.15)] bg-indigo-500/[0.02]" : ""
                       }`}
                     >
@@ -203,21 +209,21 @@ export default function IdeaVaultView() {
                       )}
 
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[8px] font-mono text-zinc-500 font-bold uppercase tracking-wider">
+                        <div className="flex items-center justify-between text-[8px] font-mono text-slate-500 dark:text-zinc-500 font-bold uppercase tracking-wider">
                           <span>{idea.category || "General"}</span>
                           <span className={
-                            idea.priority === "High" ? "text-rose-400" : idea.priority === "Medium" ? "text-amber-400" : "text-emerald-400"
+                            idea.priority === "High" ? "text-rose-500 dark:text-rose-400" : idea.priority === "Medium" ? "text-amber-500 dark:text-amber-400" : "text-emerald-500 dark:text-emerald-400"
                           }>
                             {idea.priority} Priority
                           </span>
                         </div>
-                        <h4 className="text-xs font-bold text-zinc-200 leading-snug group-hover:text-white transition">
+                        <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-200 leading-snug group-hover:text-indigo-600 dark:group-hover:text-white transition">
                           {idea.title}
                         </h4>
                       </div>
 
                       {idea.description && (
-                        <p className="text-[10px] text-zinc-500 line-clamp-2 leading-relaxed">
+                        <p className="text-[10px] text-slate-600 dark:text-zinc-500 line-clamp-2 leading-relaxed">
                           {idea.description}
                         </p>
                       )}
@@ -257,7 +263,7 @@ export default function IdeaVaultView() {
                   ))}
 
                   {statusIdeas.length === 0 && (
-                    <div className="text-center py-8 border border-dashed border-white/[0.02] rounded-xl text-[10px] text-zinc-600 font-medium">
+                    <div className="text-center py-8 border border-dashed border-[var(--card-border)]/50 rounded-xl text-[10px] text-zinc-600 dark:text-zinc-400 font-medium">
                       Drag cards here
                     </div>
                   )}
@@ -268,7 +274,7 @@ export default function IdeaVaultView() {
         </div>
       ) : (
         /* List View */
-        <div className="liquid-card rounded-2xl border border-white/[0.03] p-4 select-none">
+        <div className="card rounded-2xl border border-[var(--card-border)] p-4 select-none">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-white/[0.04] text-[9px] font-bold text-zinc-500 uppercase tracking-widest">
@@ -338,19 +344,19 @@ export default function IdeaVaultView() {
       {/* LIFECYCLE INSPECTOR OVERLAY PANEL */}
       <AnimatePresence>
         {selectedIdea && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedIdea(null)}
-            className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.96, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl bg-[#0e0e13]/90 border border-white/[0.06] backdrop-blur-2xl rounded-2xl shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)] p-6 space-y-5"
+              className="w-full max-w-4xl border border-[var(--card-border)] bg-[var(--card-bg)]/95 dark:bg-[var(--card-bg)]/90 rounded-2xl p-6 space-y-5 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)]"
             >
               {/* Header section with Active selector */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3.5 border-b border-white/[0.04] gap-3">
@@ -643,13 +649,27 @@ export default function IdeaVaultView() {
                           <div className="flex items-center justify-between">
                             <span>Pre-shoot Checklist</span>
                             <span className="font-mono text-zinc-300 font-bold">
-                              {selectedIdea.recordingChecklist ? JSON.parse(selectedIdea.recordingChecklist).length : 0} registered tasks
+                              {(() => {
+                                try {
+                                  const parsed = selectedIdea.recordingChecklist ? JSON.parse(selectedIdea.recordingChecklist) : null;
+                                  return Array.isArray(parsed) ? parsed.length : 0;
+                                } catch {
+                                  return 0;
+                                }
+                              })()} registered tasks
                             </span>
                           </div>
                           <div className="flex items-center justify-between">
                             <span>Editing Checklist</span>
                             <span className="font-mono text-zinc-300 font-bold">
-                              {selectedIdea.editingChecklist ? JSON.parse(selectedIdea.editingChecklist).length : 0} registered tasks
+                              {(() => {
+                                try {
+                                  const parsed = selectedIdea.editingChecklist ? JSON.parse(selectedIdea.editingChecklist) : null;
+                                  return Array.isArray(parsed) ? parsed.length : 0;
+                                } catch {
+                                  return 0;
+                                }
+                              })()} registered tasks
                             </span>
                           </div>
                         </div>
@@ -779,19 +799,19 @@ export default function IdeaVaultView() {
       {/* Add Idea Modal */}
       <AnimatePresence>
         {showCreateModal && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowCreateModal(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl bg-[#0e0e13]/90 border border-white/[0.06] backdrop-blur-2xl rounded-2xl p-6 space-y-5 shadow-2xl"
+              className="w-full max-w-xl border border-[var(--card-border)] bg-[var(--card-bg)]/95 dark:bg-[var(--card-bg)]/90 rounded-2xl p-6 space-y-5 shadow-2xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.04]">
                 <h3 className="text-sm font-bold text-white flex items-center gap-1.5">

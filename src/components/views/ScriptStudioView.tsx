@@ -220,8 +220,8 @@ export default function ScriptStudioView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-150px)] select-none">
         {/* Left: Text editor panel */}
-        <div className="lg:col-span-2 bg-zinc-950/20 border border-white/[0.03] rounded-2xl p-5 flex flex-col h-full overflow-hidden space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.04] shrink-0">
+        <div className="lg:col-span-2 card rounded-2xl p-5 flex flex-col h-full overflow-hidden space-y-4 border border-[var(--card-border)]">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--card-border)] shrink-0">
             <input
               type="text"
               value={scriptTitle}
@@ -243,8 +243,8 @@ export default function ScriptStudioView() {
         </div>
 
         {/* Right: AI helper pane */}
-        <div className="lg:col-span-1 border border-white/[0.03] bg-zinc-950/20 backdrop-blur-sm rounded-2xl p-5 overflow-y-auto flex flex-col gap-4">
-          <div className="flex items-center gap-1.5 pb-3 border-b border-white/[0.04] shrink-0">
+        <div className="lg:col-span-1 card rounded-2xl p-5 overflow-y-auto flex flex-col gap-4 border border-[var(--card-border)]">
+          <div className="flex items-center gap-1.5 pb-3 border-b border-[var(--card-border)] shrink-0">
             <Sparkles className="h-4 w-4 text-indigo-400 animate-pulse" />
             <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest font-sans">Script Editor AI</span>
           </div>
@@ -253,27 +253,27 @@ export default function ScriptStudioView() {
           <div className="flex flex-col gap-2 shrink-0">
             <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-500">Preset Scripts Actions</span>
             <div className="grid grid-cols-2 gap-2">
-              <button 
+              <button
                 onClick={() => handleAiAction("rewrite")}
-                className="text-[10px] text-left border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
               >
                 🪄 Rewrite Conversational
               </button>
-              <button 
+              <button
                 onClick={() => handleAiAction("hook")}
-                className="text-[10px] text-left border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
               >
                 🪝 Suggest Hooks
               </button>
-              <button 
+              <button
                 onClick={() => handleAiAction("broll")}
-                className="text-[10px] text-left border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
               >
                 🎬 Visual B-Roll Suggest
               </button>
-              <button 
+              <button
                 onClick={() => handleAiAction("cta")}
-                className="text-[10px] text-left border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
+                className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)] hover:bg-[color-mix(in_srgb,var(--card-bg)_90%,transparent)] text-zinc-300 px-3 py-2 rounded-xl transition duration-300"
               >
                 📣 Generate CTA Hook
               </button>
@@ -289,7 +289,7 @@ export default function ScriptStudioView() {
                 placeholder="Ask AI e.g. Suggest joke, explain grid..."
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
-                className="flex-1 bg-[#050508]/60 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none"
+                className="flex-1 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none"
               />
               <button
                 onClick={() => handleAiAction("custom")}
@@ -303,12 +303,12 @@ export default function ScriptStudioView() {
 
           {/* AI Result */}
           {aiLoading ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-zinc-500 gap-2 border border-dashed border-white/[0.02] rounded-xl">
+            <div className="flex-1 flex flex-col items-center justify-center p-6 text-zinc-500 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
               <RefreshCw className="h-6 w-6 text-indigo-500 animate-spin" />
               <span className="text-[10px] font-mono">Running local LLM doctor...</span>
             </div>
           ) : aiResult ? (
-            <div className="flex-1 border border-white/5 bg-[#050508]/40 rounded-xl p-3 flex flex-col justify-between overflow-y-auto space-y-3">
+            <div className="flex-1 border border-[var(--card-border)] bg-[var(--card-bg)] rounded-xl p-3 flex flex-col justify-between overflow-y-auto space-y-3">
               <div className="space-y-2">
                 <div className="flex items-center justify-between shrink-0">
                   <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-wider">AI Suggestion</span>
@@ -335,7 +335,7 @@ export default function ScriptStudioView() {
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-zinc-500 gap-2 border border-dashed border-white/[0.02] rounded-xl">
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-zinc-500 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
               <ListTodo className="h-8 w-8 text-zinc-700 animate-pulse" />
               <span className="text-[10px] leading-normal font-sans">
                 Choose a preset action or run a custom prompt. The AI parses the active editor viewport text and generates custom additions.

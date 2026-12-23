@@ -119,7 +119,7 @@ export default function CompetitorAnalysisView() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="liquid-card rounded-2xl p-5 border border-white/[0.04] max-w-3xl space-y-4"
+          className="card rounded-2xl p-5 border border-[var(--card-border)] max-w-3xl space-y-4"
         >
           <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-widest">Register Competitor Channel</h3>
           <form onSubmit={handleAddCompetitor} className="space-y-4">
@@ -233,7 +233,7 @@ export default function CompetitorAnalysisView() {
       {/* Grid of Competitors */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 select-none">
         {competitors.length === 0 ? (
-          <div className="liquid-card col-span-2 rounded-2xl p-8 border border-white/[0.03] text-center text-xs text-zinc-500">
+          <div className="card col-span-2 rounded-2xl p-8 border border-[var(--card-border)] text-center text-xs text-zinc-500">
             No competitor channels registered. Press Add Channel above.
           </div>
         ) : (
@@ -241,7 +241,7 @@ export default function CompetitorAnalysisView() {
             <motion.div
               layout
               key={comp.id}
-              className="liquid-card rounded-2xl p-5 border border-white/[0.03] flex flex-col justify-between space-y-4"
+              className="card rounded-2xl p-5 border border-[var(--card-border)] flex flex-col justify-between space-y-4"
             >
               <div className="flex items-start justify-between pb-3 border-b border-white/[0.04]">
                 <div>

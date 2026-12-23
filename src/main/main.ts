@@ -1,13 +1,73 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, protocol } from "electron";
+import fs from "fs";
 import path from "path";
 import { initDatabase, getDb } from "./db/client";
 import * as schema from "./db/schema";
 import { eq, desc } from "drizzle-orm";
+import { executeAiChat, testAiConnection } from "./ai/service";
+
+// Register custom privileged scheme before app ready so that styles, fonts, and scripts load
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "app",
+    privileges: {
+      standard: true,
+      secure: true,
+      allowServiceWorkers: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+    },
+  },
+]);
+
+const MIME_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+};
+
+function getMimeType(filePath: string): string {
+  const ext = path.extname(filePath).toLowerCase();
+  return MIME_TYPES[ext] || "application/octet-stream";
+}
 
 let mainWindow: BrowserWindow | null = null;
 
+async function waitForDevServer(url: string, maxRetries = 30, delayMs = 1000): Promise<void> {
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        console.log("[Dev] Next.js dev server is ready");
+        return;
+      }
+    } catch {
+      // Server not ready yet
+    }
+    await new Promise(resolve => setTimeout(resolve, delayMs));
+  }
+  console.warn("[Dev] Next.js dev server did not become ready in time, proceeding anyway");
+}
+
 function createWindow() {
-  const isDev = !app.isPackaged;
+  const isDev = !app.isPackaged && process.env.NODE_ENV !== "production";
 
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -24,12 +84,24 @@ function createWindow() {
   });
 
   if (isDev) {
-    mainWindow.loadURL("http://localhost:3000");
-    mainWindow.webContents.openDevTools();
+    // Wait for Next.js dev server to be ready before loading
+    waitForDevServer("http://localhost:3000").then(() => {
+      mainWindow?.loadURL("http://localhost:3000");
+      mainWindow?.webContents.openDevTools();
+    });
   } else {
-    // In production, load the Next.js exported static file
-    mainWindow.loadFile(path.join(app.getAppPath(), "out/index.html"));
+    // In production, load the Next.js exported build via the privileged app:// scheme
+    // This allows absolute paths like /_next/static/css/... to resolve properly
+    mainWindow.loadURL("app://creator-os/index.html");
   }
+
+  // Allow toggling DevTools with F12 or Ctrl+Shift+I in both dev and production
+  mainWindow.webContents.on("before-input-event", (event, input) => {
+    if (input.key === "F12" || (input.control && input.shift && input.key.toLowerCase() === "i")) {
+      mainWindow?.webContents.toggleDevTools();
+      event.preventDefault();
+    }
+  });
 
   mainWindow.on("closed", () => {
     mainWindow = null;
@@ -38,6 +110,51 @@ function createWindow() {
 
 // App lifecycle
 app.whenReady().then(async () => {
+  // Protocol handler for app:// scheme to serve Next.js exported assets
+  protocol.handle("app", async (request) => {
+    try {
+      const url = new URL(request.url);
+      let decodedPath = decodeURIComponent(url.pathname);
+
+      if (decodedPath === "/" || decodedPath === "") {
+        decodedPath = "/index.html";
+      }
+
+      const cleanPath = decodedPath.startsWith("/") ? decodedPath.slice(1) : decodedPath;
+      const outDir = path.join(app.getAppPath(), "out");
+      let targetFile = path.join(outDir, cleanPath);
+
+      // Handle directories and extension fallbacks for Next.js routes
+      if (!fs.existsSync(targetFile) || fs.statSync(targetFile).isDirectory()) {
+        const htmlVariation = targetFile.endsWith(".html") ? targetFile : targetFile + ".html";
+        const indexVariation = path.join(targetFile, "index.html");
+
+        if (fs.existsSync(htmlVariation)) {
+          targetFile = htmlVariation;
+        } else if (fs.existsSync(indexVariation)) {
+          targetFile = indexVariation;
+        } else {
+          // Fallback to index.html for SPA client-side routes
+          targetFile = path.join(outDir, "index.html");
+        }
+      }
+
+      const data = await fs.promises.readFile(targetFile);
+      const mimeType = getMimeType(targetFile);
+
+      return new Response(data, {
+        status: 200,
+        headers: {
+          "Content-Type": mimeType,
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      });
+    } catch (err) {
+      console.error("[Protocol app] Error serving resource:", request.url, err);
+      return new Response("Not found", { status: 404 });
+    }
+  });
+
   // Initialize Database asynchronously
   await initDatabase();
 
@@ -242,7 +359,7 @@ function registerIpcHandlers() {
     }
   });
 
-  // AI Chat Handler (tunnel to local Ollama or API)
+  // AI Chat Handler (tunnel to Ollama, OpenRouter, OpenCode, OpenAI, Gemini, Claude, etc.)
   ipcMain.handle("ai:chat", async (_, prompt: string) => {
     try {
       const db = getDb();
@@ -251,37 +368,16 @@ function registerIpcHandlers() {
 
       const provider = userSettings?.aiProvider || "ollama";
       const model = userSettings?.aiModel || "llama3.2";
-      const endpoint = userSettings?.apiEndpoint || "http://127.0.0.1:11434";
+      const endpoint = userSettings?.apiEndpoint || "";
+      const apiKey = userSettings?.apiKey || "";
 
-      console.log(`[AI] Processing prompt using ${provider} (${model}) at ${endpoint}...`);
-
-      if (provider === "ollama") {
-        try {
-          const response = await fetch(`${endpoint}/api/generate`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model: model,
-              prompt: prompt,
-              stream: false,
-            }),
-          });
-
-          if (!response.ok) {
-            throw new Error(`Ollama response not OK: ${response.statusText}`);
-          }
-
-          const data = (await response.json()) as { response: string };
-          return data.response;
-        } catch (ollamaError) {
-          console.warn("[AI] Ollama request failed:", ollamaError);
-          return `Ollama is offline or unreachable. Ensure Ollama is running locally at ${endpoint} and model "${model}" is downloaded.\n\nOffline Mock Assistant: I received your request: "${prompt}". Please start Ollama to enable real AI suggestions.`;
-        }
-      }
-
-      return `Provider "${provider}" is currently in development. Dynamic connection to "${model}" is ready to be implemented.`;
+      return await executeAiChat({
+        provider,
+        model,
+        endpoint,
+        apiKey,
+        prompt,
+      });
     } catch (error) {
       console.error("[IPC] ai:chat error:", error);
       return `Error in AI processing: ${(error as Error).message}`;
@@ -291,33 +387,12 @@ function registerIpcHandlers() {
   // AI Test Connection Handler
   ipcMain.handle("ai:test-connection", async (_, config: { provider: string; endpoint: string; model: string; key: string }) => {
     try {
-      console.log(`[AI Test] Testing connection to provider ${config.provider} at ${config.endpoint}...`);
-      
-      if (config.provider === "ollama") {
-        try {
-          const response = await fetch(`${config.endpoint}/api/tags`);
-          if (response.ok) {
-            const data = await response.json() as { models: any[] };
-            const modelNames = data.models?.map(m => m.name) || [];
-            const hasModel = modelNames.some(name => name.includes(config.model));
-            
-            if (hasModel) {
-              return { success: true, message: `Connected successfully! Model '${config.model}' is installed.` };
-            } else {
-              return { success: true, message: `Connected to Ollama! However, model '${config.model}' was not found. Available models: ${modelNames.join(", ") || "none"}` };
-            }
-          }
-          return { success: false, message: `Ollama replied with error: ${response.status} ${response.statusText}` };
-        } catch (err) {
-          return { success: false, message: `Cannot reach Ollama at ${config.endpoint}. Make sure the server is active.` };
-        }
-      }
-      
-      // Cloud providers validation
-      if (!config.key) {
-        return { success: false, message: `API Key is required to test connection for cloud provider ${config.provider}.` };
-      }
-      return { success: true, message: `Credentials formatted. Cloud provider ${config.provider} will sync on next prompt execution.` };
+      return await testAiConnection({
+        provider: config.provider,
+        endpoint: config.endpoint,
+        model: config.model,
+        key: config.key,
+      });
     } catch (error) {
       return { success: false, message: `AI connection test error: ${(error as Error).message}` };
     }

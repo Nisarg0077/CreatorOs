@@ -193,22 +193,22 @@ export default function DashboardView() {
   return (
     <div className="space-y-6 pb-10 w-full h-full">
       
-      {/* Header Banner - Liquid Glass */}
-      <div className="liquid-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-white/[0.04]">
+      {/* Header Banner */}
+      <div className="card rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-[var(--card-border)]">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-white">YouTube Creator Command Center</h1>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">YouTube Creator Command Center</h1>
             {isYoutubeConnected ? (
-              <span className="flex items-center gap-1 text-[9px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold uppercase tracking-wider animate-pulse">
+              <span className="flex items-center gap-1 text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold uppercase tracking-wider animate-pulse">
                 <Youtube className="h-2.5 w-2.5" /> Live Sync Active
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/20 font-bold uppercase tracking-wider">
+              <span className="flex items-center gap-1 text-[9px] bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/20 font-bold uppercase tracking-wider">
                 <AlertCircle className="h-2.5 w-2.5" /> Sandbox Mode
               </span>
             )}
           </div>
-          <p className="text-xs text-zinc-400 max-w-xl">
+          <p className="text-xs text-slate-600 dark:text-zinc-300 max-w-xl font-medium">
             {isYoutubeConnected 
               ? "Live API sync active. Pulling data metrics from your configured YouTube Studio dashboard." 
               : "To link your live channel stats and API credentials, head to the Settings page."}
@@ -216,16 +216,20 @@ export default function DashboardView() {
         </div>
         <div className="flex gap-2 shrink-0">
           {!isYoutubeConnected && (
-            <button 
+            <button
               onClick={() => setActiveView("settings")}
-              className="border border-white/5 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 px-4 py-2 rounded-xl text-xs font-semibold transition"
+              className="border border-[var(--card-border)] bg-[var(--card-bg)]/70 hover:bg-[var(--card-bg)]/90 text-slate-700 dark:text-zinc-200 px-4 py-2 rounded-xl text-xs font-semibold transition"
             >
               Sync Channel
             </button>
           )}
           <button 
             onClick={() => setIsCreatingIdea(true)}
-            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-[0_0_20px_rgba(99,102,241,0.3)] hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] transition"
+            className="flex items-center gap-1.5 text-white px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer hover:brightness-110"
+            style={{
+              backgroundColor: "var(--primary-color)",
+              boxShadow: "0 0 20px color-mix(in srgb, var(--primary-color) 35%, transparent)"
+            }}
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Video Idea</span>
@@ -235,10 +239,10 @@ export default function DashboardView() {
 
       {/* Add Idea Modal Panel */}
       {isCreatingIdea && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-5 border border-indigo-500/20 bg-zinc-950/40 backdrop-blur-xl rounded-2xl flex flex-col gap-3 shadow-xl max-w-xl"
+          className="p-5 border border-indigo-500/20 bg-[var(--card-bg)]/60 rounded-2xl flex flex-col gap-3 shadow-xl max-w-xl"
         >
           <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Quick Add Idea</h3>
           <form onSubmit={handleQuickCreateIdea} className="flex gap-2">
@@ -247,19 +251,19 @@ export default function DashboardView() {
               placeholder="Enter video concept, e.g. 'How I built a desktop app in 24 hours'..." 
               value={newIdeaTitle}
               onChange={e => setNewIdeaTitle(e.target.value)}
-              className="flex-1 bg-[#09090b]/80 border border-white/[0.05] px-4 py-2 rounded-xl text-xs outline-none text-zinc-200 focus:border-indigo-500/30 transition"
+              className="flex-1 bg-[var(--card-bg)]/80 border border-[var(--card-border)]/30 px-4 py-2 rounded-xl text-xs outline-none text-zinc-200 focus:border-indigo-500/30 transition"
               autoFocus
             />
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition"
             >
               Create
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={() => setIsCreatingIdea(false)}
-              className="border border-white/5 text-zinc-400 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-white/[0.03] transition"
+              className="border border-[var(--card-border)]/50 text-zinc-400 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--card-bg)] transition"
             >
               Cancel
             </button>
@@ -274,29 +278,32 @@ export default function DashboardView() {
         <div className="xl:col-span-2 space-y-6">
           
           {/* Visual Chart Panel */}
-          <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 flex flex-col justify-between overflow-hidden">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.03]">
+          <div className="card rounded-2xl border border-[var(--card-border)] p-5 flex flex-col justify-between overflow-hidden">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--card-border)]">
               <div className="flex items-center gap-2">
-                <Activity className="h-4.5 w-4.5 text-indigo-400" />
-                <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-wider">Analytics Velocity Chart</h3>
+                <Activity className="h-4.5 w-4.5" style={{ color: "var(--primary-color)" }} />
+                <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wider">Analytics Velocity Chart</h3>
               </div>
               
-              <div className="flex gap-1.5 text-[9px] font-bold text-zinc-500 bg-white/[0.02] border border-white/[0.04] p-0.5 rounded-lg">
+              <div className="flex gap-1.5 text-[9px] font-bold text-slate-600 dark:text-zinc-300 bg-[var(--card-bg)]/80 dark:bg-[var(--card-bg)]/20 border border-[var(--card-border)] p-0.5 rounded-lg">
                 <button 
                   onClick={() => setActiveChartMetric("views")}
-                  className={`px-2.5 py-1 rounded transition ${activeChartMetric === "views" ? "bg-indigo-600 text-white" : "hover:text-zinc-300"}`}
+                  className={`px-2.5 py-1 rounded transition cursor-pointer ${activeChartMetric === "views" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-white"}`}
+                  style={activeChartMetric === "views" ? { backgroundColor: "var(--primary-color)" } : undefined}
                 >
                   Views Trend
                 </button>
                 <button 
                   onClick={() => setActiveChartMetric("ctr")}
-                  className={`px-2.5 py-1 rounded transition ${activeChartMetric === "ctr" ? "bg-indigo-600 text-white" : "hover:text-zinc-300"}`}
+                  className={`px-2.5 py-1 rounded transition cursor-pointer ${activeChartMetric === "ctr" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-white"}`}
+                  style={activeChartMetric === "ctr" ? { backgroundColor: "var(--primary-color)" } : undefined}
                 >
                   CTR Flow
                 </button>
                 <button 
                   onClick={() => setActiveChartMetric("retention")}
-                  className={`px-2.5 py-1 rounded transition ${activeChartMetric === "retention" ? "bg-indigo-600 text-white" : "hover:text-zinc-300"}`}
+                  className={`px-2.5 py-1 rounded transition cursor-pointer ${activeChartMetric === "retention" ? "text-white font-bold" : "hover:text-slate-900 dark:hover:text-white"}`}
+                  style={activeChartMetric === "retention" ? { backgroundColor: "var(--primary-color)" } : undefined}
                 >
                   Retention Map
                 </button>
@@ -304,9 +311,9 @@ export default function DashboardView() {
             </div>
 
             <div className="flex-1 relative w-full h-[220px] mt-4 select-none">
-              <div className="absolute inset-x-0 top-1/4 border-b border-dashed border-white/[0.015]" />
-              <div className="absolute inset-x-0 top-2/4 border-b border-dashed border-white/[0.015]" />
-              <div className="absolute inset-x-0 top-3/4 border-b border-dashed border-white/[0.015]" />
+              <div className="absolute inset-x-0 top-1/4 border-b border-dashed border-[var(--card-border)/20]" />
+              <div className="absolute inset-x-0 top-2/4 border-b border-dashed border-[var(--card-border)/20]" />
+              <div className="absolute inset-x-0 top-3/4 border-b border-dashed border-[var(--card-border)/20]" />
 
               <svg viewBox="0 0 600 200" className="w-full h-full overflow-visible">
                 <defs>
@@ -327,7 +334,7 @@ export default function DashboardView() {
                       cx={svgX}
                       cy={svgY}
                       r="4.5"
-                      className="fill-[#050508] stroke-[var(--primary-color)] stroke-2 cursor-pointer hover:r-6 transition"
+                      className="fill-white dark:fill-[#050508] stroke-[var(--primary-color)] stroke-2 cursor-pointer hover:r-6 transition"
                       onMouseEnter={() => setHoveredPoint({ day: i + 1, val: pt.val })}
                       onMouseLeave={() => setHoveredPoint(null)}
                     />
@@ -336,13 +343,13 @@ export default function DashboardView() {
               </svg>
 
               {hoveredPoint && (
-                <div className="absolute bottom-2 left-4 bg-black/80 border border-white/[0.06] backdrop-blur-md rounded-lg p-2 font-mono text-[9px] text-zinc-300">
-                  <span className="font-bold text-white">Day {hoveredPoint.day}:</span> {hoveredPoint.val}
+                <div className="absolute bottom-2 left-4 bg-[var(--card-bg)]/95 dark:bg-[var(--card-bg)]/90 border border-[var(--card-border)] dark:border-[var(--card-border)]/20 rounded-lg p-2 font-mono text-[9px] text-slate-800 dark:text-zinc-200 shadow-md">
+                  <span className="font-bold text-slate-900 dark:text-white">Day {hoveredPoint.day}:</span> {hoveredPoint.val}
                 </div>
               )}
             </div>
             
-            <div className="flex items-center justify-between text-[8px] font-mono text-zinc-600 px-2 shrink-0 pt-2 border-t border-white/[0.02]">
+            <div className="flex items-center justify-between text-[9px] font-mono text-slate-500 dark:text-zinc-300 font-bold px-2 shrink-0 pt-2 border-t border-[var(--card-border)]">
               <span>DAY 1</span>
               <span>DAY 10</span>
               <span>DAY 20</span>
@@ -353,25 +360,29 @@ export default function DashboardView() {
           {/* Dribbble Review Table */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-indigo-500" />
+              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-zinc-200 flex items-center gap-2">
+                <Calendar className="h-4 w-4" style={{ color: "var(--primary-color)" }} />
                 <span>Production Pipeline</span>
               </h2>
-              <button onClick={() => setActiveView("ideas")} className="text-[10px] text-indigo-400 hover:text-indigo-300 font-semibold transition">
+              <button 
+                onClick={() => setActiveView("ideas")} 
+                className="text-[10px] font-semibold transition hover:brightness-110 cursor-pointer"
+                style={{ color: "var(--primary-color)" }}
+              >
                 Manage Pipeline &rarr;
               </button>
             </div>
 
-            <div className="liquid-card rounded-2xl border border-white/[0.03] overflow-hidden p-4">
+            <div className="card rounded-2xl border border-[var(--card-border)] overflow-hidden p-4">
               {activeVideos.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">
+                <div className="p-8 text-center text-xs text-slate-600 dark:text-zinc-300 font-medium">
                   No active videos in production. Shift cards inside Content Board.
                 </div>
               ) : (
                 <div className="overflow-x-auto w-full">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-white/[0.04] text-[9px] font-bold text-zinc-500 uppercase tracking-widest">
+                      <tr className="border-b border-[var(--card-border)] text-[9px] font-bold text-slate-500 dark:text-zinc-300 uppercase tracking-widest">
                         <th className="pb-3 pl-2">Video Concept</th>
                         <th className="pb-3">Status</th>
                         <th className="pb-3">Priority</th>
@@ -379,12 +390,12 @@ export default function DashboardView() {
                         <th className="pb-3 pr-2 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.02]">
+                    <tbody className="divide-y divide-white/[0.03]">
                       {activeVideos.map((video) => (
-                        <tr key={video.id} className="hover:bg-white/[0.02] transition-colors group">
+                        <tr key={video.id} className="hover:bg-[var(--card-bg)] transition-colors group">
                           <td className="py-3.5 pl-2 flex flex-col gap-0.5 truncate max-w-[150px] sm:max-w-xs">
-                            <span className="text-xs font-semibold text-zinc-200 truncate">{video.title}</span>
-                            <span className="text-[9px] text-zinc-500 font-medium">{video.category || "General"}</span>
+                            <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">{video.title}</span>
+                            <span className="text-[9px] text-slate-500 dark:text-zinc-300 font-medium">{video.category || "General"}</span>
                           </td>
                           <td className="py-3.5">
                             <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider font-mono border ${
@@ -415,7 +426,7 @@ export default function DashboardView() {
                               {video.priority}
                             </span>
                           </td>
-                          <td className="py-3.5 text-[10px] font-mono font-semibold text-zinc-300">
+                          <td className="py-3.5 text-[10px] font-mono font-semibold text-slate-700 dark:text-zinc-200">
                             {video.estimatedViews ? `${(video.estimatedViews / 1000).toFixed(0)}K views` : "8.5K views"}
                           </td>
                           <td className="py-3.5 pr-2 text-right">
@@ -430,7 +441,7 @@ export default function DashboardView() {
                                   setActiveView("metadata");
                                 }
                               }} 
-                              className="opacity-0 group-hover:opacity-100 transition p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-zinc-400 hover:text-zinc-200" 
+                              className="opacity-0 group-hover:opacity-100 transition p-1.5 rounded-lg bg-[var(--card-bg)]/[0.04] hover:bg-[var(--card-bg)]/[0.08] border border-[var(--card-border)] text-slate-500 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white" 
                               title="Open Context"
                             >
                               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -451,7 +462,7 @@ export default function DashboardView() {
           
           {/* Vertically Packed Stats Cards */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-widest flex items-center gap-2">
               <Activity className="h-4 w-4 text-emerald-500" /> Channel Analytics
             </h3>
             
@@ -462,14 +473,14 @@ export default function DashboardView() {
                   <div 
                     key={stat.title}
                     onClick={() => setActiveChartMetric(stat.metricId)}
-                    className="liquid-card rounded-2xl p-4 border border-white/[0.03] flex items-center justify-between cursor-pointer hover:border-[var(--primary-color)]/30 transition duration-300"
+                    className="card rounded-2xl p-4 border border-[var(--card-border)] flex items-center justify-between cursor-pointer hover:border-[var(--primary-color)]/50 transition duration-300"
                   >
                     <div className="space-y-1">
-                      <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider">{stat.title}</span>
-                      <p className="text-lg font-bold text-white tracking-tight">{stat.value}</p>
-                      <span className="text-[8px] text-emerald-400 block font-semibold">{stat.change}</span>
+                      <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-300 uppercase tracking-wider">{stat.title}</span>
+                      <p className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{stat.value}</p>
+                      <span className="text-[8px] text-emerald-500 dark:text-emerald-400 block font-semibold">{stat.change}</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04] text-zinc-400 shrink-0">
+                    <div className="p-2 rounded-xl bg-[var(--card-bg)]/80 dark:bg-[var(--card-bg)]/30 border border-[var(--card-border)] text-slate-600 dark:text-zinc-200 shrink-0">
                       <Icon className="h-4 w-4" />
                     </div>
                   </div>
@@ -478,34 +489,50 @@ export default function DashboardView() {
             </div>
           </div>
 
-          {/* Channel Goals & Milestones Progress [NEW!] */}
-          <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4">
+          {/* Channel Goals & Milestones Progress */}
+          <div className="card rounded-2xl border border-[var(--card-border)] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-                <Award className="h-4 w-4 text-indigo-400" /> Goals & Milestones
+              <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-1.5">
+                <Award className="h-4 w-4" style={{ color: "var(--primary-color)" }} /> Goals & Milestones
               </h3>
-              <span className="text-[8px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full uppercase font-mono">Monetized</span>
+              <span 
+                className="text-[8px] font-bold px-2 py-0.5 rounded-full uppercase font-mono"
+                style={{
+                  color: "var(--primary-color)",
+                  backgroundColor: "color-mix(in srgb, var(--primary-color) 12%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--primary-color) 25%, transparent)"
+                }}
+              >
+                Monetized
+              </span>
             </div>
 
             <div className="space-y-3">
               {/* Subs progress */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[9px] font-bold text-zinc-400">
+                <div className="flex justify-between text-[9px] font-bold text-slate-700 dark:text-zinc-200">
                   <span>Subscribers Goal (50K)</span>
-                  <span className="font-mono text-zinc-200">38,450 / 50K (76.9%)</span>
+                  <span className="font-mono text-slate-900 dark:text-zinc-100">38,450 / 50K (76.9%)</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#050508]/40 border border-white/[0.02] rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-500 rounded-full shadow-[0_0_8px_rgba(99,102,241,0.5)]" style={{ width: "76.9%" }} />
+                <div className="w-full h-1.5 bg-[var(--card-bg)]/40 border border-[var(--card-border)]/30 dark:border-[var(--card-border)]/50 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full rounded-full transition-all duration-500" 
+                    style={{ 
+                      width: "76.9%",
+                      backgroundColor: "var(--primary-color)",
+                      boxShadow: "0 0 8px color-mix(in srgb, var(--primary-color) 40%, transparent)"
+                    }} 
+                  />
                 </div>
               </div>
 
               {/* Watch time progress */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[9px] font-bold text-zinc-400">
+                <div className="flex justify-between text-[9px] font-bold text-slate-700 dark:text-zinc-200">
                   <span>Watch Hours Goal (4K)</span>
-                  <span className="font-mono text-zinc-200">3,240 / 4K hrs (81.0%)</span>
+                  <span className="font-mono text-slate-900 dark:text-zinc-100">3,240 / 4K hrs (81.0%)</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#050508]/40 border border-white/[0.02] rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--card-bg)]/40 border border-[var(--card-border)]/30 dark:border-[var(--card-border)]/50 rounded-full overflow-hidden">
                   <div className="h-full bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" style={{ width: "81%" }} />
                 </div>
               </div>
@@ -514,7 +541,7 @@ export default function DashboardView() {
 
           {/* Recent Ideas Vault */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-widest flex items-center gap-2">
               <CheckSquare className="h-4 w-4 text-violet-500" /> Recent Concept Vault
             </h3>
             
@@ -523,15 +550,15 @@ export default function DashboardView() {
                 <div 
                   key={idea.id}
                   onClick={() => setActiveView("ideas")}
-                  className="p-3 bg-[#050508]/20 hover:bg-[#050508]/40 border border-white/[0.03] hover:border-white/[0.06] rounded-xl transition cursor-pointer select-none space-y-1.5"
+                  className="p-3 bg-[var(--card-bg)]/70 hover:bg-[var(--card-bg)]/90 dark:bg-[var(--card-bg)]/20 dark:hover:bg-[var(--card-bg)]/40 border border-[var(--card-border)] hover:border-[var(--card-border)] dark:hover:border-[var(--card-border)]/50 rounded-xl transition cursor-pointer select-none space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-zinc-200 truncate">{idea.title}</span>
-                    <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-wider bg-white/[0.02] border border-white/[0.04] px-1.5 py-0.5 rounded shrink-0">
+                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">{idea.title}</span>
+                    <span className="text-[8px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider bg-[var(--card-bg)]/60 dark:bg-[var(--card-bg)]/20 border border-[var(--card-border)]/30 dark:border-[var(--card-border)]/50 px-1.5 py-0.5 rounded shrink-0">
                       {idea.category || "General"}
                     </span>
                   </div>
-                  <p className="text-[10px] text-zinc-500 line-clamp-2 leading-relaxed">
+                  <p className="text-[10px] text-slate-600 dark:text-zinc-300 line-clamp-2 leading-relaxed font-medium">
                     {idea.description || "Quick logged video concept idea."}
                   </p>
                 </div>
@@ -545,24 +572,24 @@ export default function DashboardView() {
           
           {/* AI Sidebar */}
           <div className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-              <Bot className="h-4 w-4 text-violet-500" />
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-zinc-200 flex items-center gap-2">
+              <Bot className="h-4 w-4" style={{ color: "var(--primary-color)" }} />
               <span>AI Assistant</span>
             </h2>
 
-            <div className="liquid-card rounded-2xl p-5 border border-white/[0.03] flex flex-col gap-4">
+            <div className="card rounded-2xl p-5 border border-[var(--card-border)] flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-500">Preset Prompts</span>
+                <span className="text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-zinc-300">Preset Prompts</span>
                 <div className="flex flex-col gap-1.5">
                   <button 
                     onClick={() => runPresetPrompt("Generate 5 YouTube titles about building an Electron desktop app with SQLite")}
-                    className="text-[10px] text-left border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-300 px-3 py-1.5 rounded-lg transition"
+                    className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)]/60 dark:bg-[var(--card-bg)]/20 hover:bg-[var(--card-bg)]/80 dark:hover:bg-[var(--card-bg)]/40 text-slate-700 dark:text-zinc-200 px-3 py-1.5 rounded-lg transition font-medium cursor-pointer"
                   >
                     💡 Title Generator
                   </button>
                   <button 
                     onClick={() => runPresetPrompt("List 3 hook structures that drive audience retention for tutorial channels")}
-                    className="text-[10px] text-left border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-300 px-3 py-1.5 rounded-lg transition"
+                    className="text-[10px] text-left border border-[var(--card-border)] bg-[var(--card-bg)]/60 dark:bg-[var(--card-bg)]/20 hover:bg-[var(--card-bg)]/80 dark:hover:bg-[var(--card-bg)]/40 text-slate-700 dark:text-zinc-200 px-3 py-1.5 rounded-lg transition font-medium cursor-pointer"
                   >
                     🪝 Hook Cheat Sheet
                   </button>
@@ -574,12 +601,16 @@ export default function DashboardView() {
                   placeholder="Ask local AI to draft outlines, hooks, titles..."
                   value={promptInput}
                   onChange={e => setPromptInput(e.target.value)}
-                  className="w-full bg-[#050508]/60 border border-white/[0.04] focus:border-indigo-500/30 rounded-xl p-3 text-xs outline-none text-zinc-200 placeholder-zinc-500 transition resize-none h-24"
+                  className="w-full bg-[var(--card-bg)]/80 dark:bg-[var(--card-bg)]/60 border border-[var(--card-border)] focus:border-[var(--primary-color)] rounded-xl p-3 text-xs outline-none text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-400 transition resize-none h-24"
                 />
                 <button
                   type="submit"
                   disabled={aiLoading}
-                  className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/40 text-white rounded-xl py-2 text-xs font-semibold shadow-[0_4px_12px_rgba(99,102,241,0.25)] hover:shadow-[0_4px_16px_rgba(99,102,241,0.4)] transition duration-300 shrink-0"
+                  className="flex items-center justify-center gap-2 text-white rounded-xl py-2 text-xs font-semibold transition duration-300 shrink-0 cursor-pointer disabled:opacity-50 hover:brightness-110"
+                  style={{
+                    backgroundColor: "var(--primary-color)",
+                    boxShadow: "0 4px 16px color-mix(in srgb, var(--primary-color) 35%, transparent)"
+                  }}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{aiLoading ? "Thinking..." : "Generate AI"}</span>
@@ -587,12 +618,12 @@ export default function DashboardView() {
               </form>
 
               {aiResponse && (
-                <div className="border border-white/5 bg-[#050508]/40 rounded-xl p-3 flex flex-col gap-2 max-h-60 overflow-y-auto">
+                <div className="border border-[var(--card-border)] bg-[var(--card-bg)]/40 rounded-xl p-3 flex flex-col gap-2 max-h-60 overflow-y-auto">
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Sparkles className="h-3 text-indigo-400" />
-                    <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-wider">AI Response</span>
+                    <Sparkles className="h-3" style={{ color: "var(--primary-color)" }} />
+                    <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: "var(--primary-color)" }}>AI Response</span>
                   </div>
-                  <p className="text-[10px] text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap select-text">
+                  <p className="text-[10px] text-slate-700 dark:text-zinc-200 leading-relaxed font-mono whitespace-pre-wrap select-text">
                     {aiResponse}
                   </p>
                 </div>
@@ -601,57 +632,64 @@ export default function DashboardView() {
           </div>
 
           {/* Traffic Sources & Audiences Insights */}
-          <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4">
+          <div className="card rounded-2xl border border-[var(--card-border)] p-5 space-y-4">
             <div>
-              <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-1.5">
                 <TrendingUp className="h-4 w-4 text-emerald-400" /> Traffic Channels
               </h3>
-              <p className="text-[10px] text-zinc-500 mt-0.5">Audience entry discovery paths.</p>
+              <p className="text-[10px] text-slate-500 dark:text-zinc-300 mt-0.5 font-medium">Audience entry discovery paths.</p>
             </div>
 
             <div className="space-y-3.5">
               <div className="space-y-1">
-                <div className="flex justify-between text-[10px] font-semibold text-zinc-400">
+                <div className="flex justify-between text-[10px] font-semibold text-slate-600 dark:text-zinc-300">
                   <span>YouTube Search</span>
-                  <span className="font-mono text-zinc-200">54.2%</span>
+                  <span className="font-mono text-slate-900 dark:text-zinc-100">54.2%</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#050508]/40 border border-white/[0.02] rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-500 rounded-full" style={{ width: "54.2%" }} />
+                <div className="w-full h-1.5 bg-[var(--card-bg)]/40 border border-[var(--card-border)]/30 dark:border-[var(--card-border)]/50 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full rounded-full transition-all duration-500" 
+                    style={{ 
+                      width: "54.2%",
+                      backgroundColor: "var(--primary-color)",
+                      boxShadow: "0 0 8px color-mix(in srgb, var(--primary-color) 40%, transparent)"
+                    }} 
+                  />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="flex justify-between text-[10px] font-semibold text-zinc-400">
+                <div className="flex justify-between text-[10px] font-semibold text-slate-600 dark:text-zinc-300">
                   <span>Recommendations</span>
-                  <span className="font-mono text-zinc-200">32.8%</span>
+                  <span className="font-mono text-slate-900 dark:text-zinc-100">32.8%</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#050508]/40 border border-white/[0.02] rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--card-bg)]/40 border border-[var(--card-border)]/30 dark:border-[var(--card-border)]/50 rounded-full overflow-hidden">
                   <div className="h-full bg-violet-500 rounded-full" style={{ width: "32.8%" }} />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="flex justify-between text-[10px] font-semibold text-zinc-400">
+                <div className="flex justify-between text-[10px] font-semibold text-slate-600 dark:text-zinc-300">
                   <span>Suggested Videos</span>
-                  <span className="font-mono text-zinc-200">13.0%</span>
+                  <span className="font-mono text-slate-900 dark:text-zinc-100">13.0%</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#050508]/40 border border-white/[0.02] rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--card-bg)]/40 border border-[var(--card-border)]/30 dark:border-[var(--card-border)]/50 rounded-full overflow-hidden">
                   <div className="h-full bg-emerald-500 rounded-full" style={{ width: "13%" }} />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* SVG Audience Retention Curve simulator [NEW!] */}
-          <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-3">
+          {/* SVG Audience Retention Curve simulator */}
+          <div className="card rounded-2xl border border-[var(--card-border)] p-5 space-y-3">
             <div>
-              <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-1.5">
                 <Video className="h-4 w-4 text-amber-500" /> Retention Curve Simulator
               </h3>
-              <p className="text-[10px] text-zinc-500 mt-0.5">Average audience retention profile structure.</p>
+              <p className="text-[10px] text-slate-500 dark:text-zinc-300 mt-0.5 font-medium">Average audience retention profile structure.</p>
             </div>
 
-            <div className="h-28 w-full border border-white/[0.03] bg-[#050508]/40 rounded-xl relative overflow-hidden p-2 flex flex-col justify-between select-none">
+            <div className="h-28 w-full border border-[var(--card-border)] bg-[var(--card-bg)]/60 dark:bg-[var(--card-bg)]/40 rounded-xl relative overflow-hidden p-2 flex flex-col justify-between select-none">
               
               {/* SVG Curve chart */}
               <div className="flex-1 w-full relative">
@@ -682,9 +720,9 @@ export default function DashboardView() {
               </div>
 
               {/* Curve annotations */}
-              <div className="flex justify-between text-[8px] font-mono text-zinc-500 font-bold border-t border-white/[0.02] pt-1">
-                <span className="text-amber-400">0:30 Dip (62%)</span>
-                <span className="text-emerald-400">2:45 Spike (80%)</span>
+              <div className="flex justify-between text-[8px] font-mono text-slate-500 dark:text-zinc-300 font-bold border-t border-[var(--card-border)] pt-1">
+                <span className="text-amber-500 dark:text-amber-400">0:30 Dip (62%)</span>
+                <span className="text-emerald-500 dark:text-emerald-400">2:45 Spike (80%)</span>
                 <span>Outro (32%)</span>
               </div>
             </div>

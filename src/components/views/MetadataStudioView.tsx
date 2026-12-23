@@ -130,26 +130,44 @@ export default function MetadataStudioView() {
   const [titlesLoading, setTitlesLoading] = useState(false);
 
   // Checklists (Read & Write directly to database serialized array columns)
-  const recordingChecklist = activeIdea?.recordingChecklist
-    ? (JSON.parse(activeIdea.recordingChecklist) as { id: string; label: string; checked: boolean }[])
-    : [
-        { id: "1", label: "Mic gain calibrated (keep around -12dB to -6dB)", checked: true },
-        { id: "2", label: "Key light and fill lights powered at 5600K", checked: true },
-        { id: "3", label: "Camera lens wiped and focus set to Manual Face-Tracking", checked: false },
-        { id: "4", label: "Screen recorder resolution set to 1440p 60fps", checked: false },
-        { id: "5", label: "Batteries charged and back-up card formatted", checked: false },
-        { id: "6", label: "Cold water placed near desk", checked: true }
-      ];
+  const defaultRecordingChecklist = [
+    { id: "1", label: "Mic gain calibrated (keep around -12dB to -6dB)", checked: true },
+    { id: "2", label: "Key light and fill lights powered at 5600K", checked: true },
+    { id: "3", label: "Camera lens wiped and focus set to Manual Face-Tracking", checked: false },
+    { id: "4", label: "Screen recorder resolution set to 1440p 60fps", checked: false },
+    { id: "5", label: "Batteries charged and back-up card formatted", checked: false },
+    { id: "6", label: "Cold water placed near desk", checked: true }
+  ];
 
-  const editingChecklist = activeIdea?.editingChecklist
-    ? (JSON.parse(activeIdea.editingChecklist) as { id: string; label: string; checked: boolean }[])
-    : [
-        { id: "e1", label: "Visual Hook zoomed in every 3 seconds to keep focus", checked: false },
-        { id: "e2", label: "Background ambient lo-fi music ducked under speaking level (-22dB)", checked: false },
-        { id: "e3", label: "Color graded with primary brand LUT", checked: false },
-        { id: "e4", label: "Animated transition swooshes aligned with B-roll entries", checked: false },
-        { id: "e5", label: "Auto captions formatted into readable 2-word segments", checked: false }
-      ];
+  const defaultEditingChecklist = [
+    { id: "e1", label: "Visual Hook zoomed in every 3 seconds to keep focus", checked: false },
+    { id: "e2", label: "Background ambient lo-fi music ducked under speaking level (-22dB)", checked: false },
+    { id: "e3", label: "Color graded with primary brand LUT", checked: false },
+    { id: "e4", label: "Animated transition swooshes aligned with B-roll entries", checked: false },
+    { id: "e5", label: "Auto captions formatted into readable 2-word segments", checked: false }
+  ];
+
+  const recordingChecklist = React.useMemo(() => {
+    if (!activeIdea?.recordingChecklist) return defaultRecordingChecklist;
+    try {
+      const parsed = JSON.parse(activeIdea.recordingChecklist);
+      if (Array.isArray(parsed)) return parsed as { id: string; label: string; checked: boolean }[];
+    } catch {
+      // Fallback
+    }
+    return defaultRecordingChecklist;
+  }, [activeIdea?.recordingChecklist]);
+
+  const editingChecklist = React.useMemo(() => {
+    if (!activeIdea?.editingChecklist) return defaultEditingChecklist;
+    try {
+      const parsed = JSON.parse(activeIdea.editingChecklist);
+      if (Array.isArray(parsed)) return parsed as { id: string; label: string; checked: boolean }[];
+    } catch {
+      // Fallback
+    }
+    return defaultEditingChecklist;
+  }, [activeIdea?.editingChecklist]);
 
   const toggleRecordingCheck = async (id: string) => {
     if (!activeIdea) return;
@@ -287,7 +305,7 @@ export default function MetadataStudioView() {
   if (!activeIdea) {
     return (
       <div className="h-[calc(100vh-150px)] flex flex-col items-center justify-center text-center p-8 select-none">
-        <div className="p-4 rounded-full bg-white/[0.02] border border-white/[0.04] text-zinc-500 mb-4 animate-pulse">
+        <div className="p-4 rounded-full bg-[color-mix(in_srgb,var(--card-bg)_80%,transparent)] border border-[var(--card-border)] text-zinc-500 mb-4 animate-pulse">
           <Clapperboard className="h-10 w-10 text-indigo-400" />
         </div>
         <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
@@ -303,7 +321,7 @@ export default function MetadataStudioView() {
               <button
                 key={idea.id}
                 onClick={() => setActiveIdea(idea)}
-                className="w-full flex items-center justify-between p-3.5 bg-white/[0.02] border border-white/[0.04] hover:border-indigo-500/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
+                className="w-full flex items-center justify-between p-3.5 bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--primary-color)]/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
               >
                 <span className="truncate pr-2">🎬 {idea.title}</span>
                 <span className="text-[9px] uppercase font-mono text-indigo-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
@@ -335,7 +353,7 @@ export default function MetadataStudioView() {
         </div>
 
         {/* Sub-tabs Switcher */}
-        <div className="bg-white/[0.02] border border-white/[0.04] p-1 rounded-xl flex gap-1 text-[10px] font-semibold text-zinc-400 select-none">
+        <div className="bg-[var(--card-bg)] border border-[var(--card-border)] p-1 rounded-xl flex gap-1 text-[10px] font-semibold text-zinc-400 select-none">
           <button
             onClick={() => setActiveSubTab("preview")}
             className={`px-3 py-1.5 rounded-lg transition-all ${activeSubTab === "preview" ? "bg-indigo-600 text-white" : "hover:text-zinc-200"}`}
@@ -376,8 +394,8 @@ export default function MetadataStudioView() {
               className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full items-start"
             >
               {/* Left Config Panel */}
-              <div className="lg:col-span-1 bg-zinc-950/20 border border-white/[0.03] rounded-2xl p-5 space-y-4">
-                <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono border-b border-white/[0.03] pb-2">Feed Configurator</h3>
+              <div className="lg:col-span-1 card rounded-2xl p-5 space-y-4 border border-[var(--card-border)]">
+                <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono border-b border-[var(--card-border)] pb-2">Feed Configurator</h3>
                 
                 <div className="space-y-3">
                   <div className="space-y-1">
@@ -386,7 +404,7 @@ export default function MetadataStudioView() {
                       type="text" 
                       value={videoTitle}
                       onChange={e => setVideoTitle(e.target.value)}
-                      className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                      className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
                     />
                     <div className="flex justify-between text-[8px] font-mono text-zinc-500 font-bold">
                       <span className={videoTitle.length > 60 ? "text-amber-400" : "text-zinc-500"}>
@@ -403,7 +421,7 @@ export default function MetadataStudioView() {
                         type="text" 
                         value={channelName}
                         onChange={e => setChannelName(e.target.value)}
-                        className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-[#a1a1aa]"
+                        className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-[#a1a1aa]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -412,7 +430,7 @@ export default function MetadataStudioView() {
                         type="text" 
                         value={viewsCount}
                         onChange={e => setViewsCount(e.target.value)}
-                        className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-[#a1a1aa]"
+                        className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-[#a1a1aa]"
                       />
                     </div>
                   </div>
@@ -424,7 +442,7 @@ export default function MetadataStudioView() {
                         type="text" 
                         value={thumbGradientStart}
                         onChange={e => setThumbGradientStart(e.target.value)}
-                        className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs font-mono"
+                        className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs font-mono"
                       />
                     </div>
                     <div className="space-y-1">
@@ -433,7 +451,7 @@ export default function MetadataStudioView() {
                         type="text" 
                         value={thumbGradientEnd}
                         onChange={e => setThumbGradientEnd(e.target.value)}
-                        className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs font-mono"
+                        className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs font-mono"
                       />
                     </div>
                   </div>
@@ -445,12 +463,12 @@ export default function MetadataStudioView() {
                       value={thumbText}
                       onChange={e => setThumbText(e.target.value)}
                       placeholder="e.g. ELECTRON"
-                      className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                      className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
                     />
                   </div>
                 </div>
 
-                <div className="border-t border-white/[0.03] pt-3 space-y-2">
+                <div className="border-t border-[var(--card-border)] pt-3 space-y-2">
                   <span className="text-[9px] uppercase font-bold text-zinc-500">Simulate Overlays</span>
                   
                   <div className="flex flex-col gap-2">
@@ -493,7 +511,7 @@ export default function MetadataStudioView() {
                         type="text" 
                         value={durationText}
                         onChange={e => setDurationText(e.target.value)}
-                        className="w-20 bg-[#050508]/80 border border-white/[0.05] rounded-lg px-2 py-1 text-[10px] font-mono text-zinc-300"
+                        className="w-20 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-lg px-2 py-1 text-[10px] font-mono text-zinc-300"
                       />
                     )}
                   </div>
@@ -504,17 +522,17 @@ export default function MetadataStudioView() {
               <div className="lg:col-span-2 space-y-6">
                 
                 {/* 1. Desktop Search Results Feed Mockup */}
-                <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4">
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-white/[0.03] pb-2">
+                <div className="card rounded-2xl p-5 space-y-4 border border-[var(--card-border)]">
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-[var(--card-border)] pb-2">
                     <Tv className="h-4 w-4 text-zinc-500" />
                     <span>YouTube Desktop Search feed layout</span>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-4 items-start bg-[#050508]/40 border border-white/[0.02] p-4 rounded-2xl">
+                  <div className="flex flex-col sm:flex-row gap-4 items-start bg-[var(--card-bg)] border border-[var(--card-border)] p-4 rounded-2xl">
                     
                     {/* Simulated Thumbnail */}
-                    <div 
-                      className="w-full sm:w-[220px] aspect-video rounded-xl border border-white/[0.04] relative shrink-0 overflow-hidden flex flex-col justify-between p-3"
+                    <div
+                      className="w-full sm:w-[220px] aspect-video rounded-xl border border-[var(--card-border)] relative shrink-0 overflow-hidden flex flex-col justify-between p-3"
                       style={{
                         background: `linear-gradient(135deg, ${thumbGradientStart || "#8b5cf6"}, ${thumbGradientEnd || "#3b82f6"})`
                       }}
@@ -567,17 +585,17 @@ export default function MetadataStudioView() {
                 </div>
 
                 {/* 2. YouTube Suggested Sidebar Mockup */}
-                <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4">
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-white/[0.03] pb-2">
+                <div className="card rounded-2xl p-5 space-y-4 border border-[var(--card-border)]">
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-[var(--card-border)] pb-2">
                     <SidebarIcon className="h-4 w-4 text-zinc-500" />
                     <span>YouTube Sidebar suggested recommendation list</span>
                   </div>
 
-                  <div className="flex gap-3 items-start bg-[#050508]/40 border border-white/[0.02] p-3.5 rounded-2xl max-w-md">
+                  <div className="flex gap-3 items-start bg-[var(--card-bg)] border border-[var(--card-border)] p-3.5 rounded-2xl max-w-md">
                     
                     {/* Simulated small thumbnail */}
-                    <div 
-                      className="w-[120px] aspect-video rounded-lg border border-white/[0.04] relative shrink-0 overflow-hidden flex flex-col justify-between p-2"
+                    <div
+                      className="w-[120px] aspect-video rounded-lg border border-[var(--card-border)] relative shrink-0 overflow-hidden flex flex-col justify-between p-2"
                       style={{
                         background: `linear-gradient(135deg, ${thumbGradientStart || "#8b5cf6"}, ${thumbGradientEnd || "#3b82f6"})`
                       }}
@@ -632,7 +650,7 @@ export default function MetadataStudioView() {
               className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full items-start"
             >
               {/* Left search */}
-              <div className="lg:col-span-1 bg-zinc-950/20 border border-white/[0.03] rounded-2xl p-5 space-y-4">
+              <div className="lg:col-span-1 bg-[color-mix(in_srgb,var(--card-bg)_95%,transparent)] border border-[var(--card-border)] rounded-2xl p-5 space-y-4">
                 <div>
                   <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono">SEO Keyword Discovery</h3>
                   <p className="text-[10px] text-zinc-500 mt-0.5">Search volume and competition analysis indexer.</p>
@@ -644,7 +662,7 @@ export default function MetadataStudioView() {
                     placeholder="Enter keyword..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="flex-1 bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none focus:border-indigo-500/20"
+                    className="flex-1 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none focus:border-indigo-500/20"
                   />
                   <button 
                     type="submit"
@@ -656,7 +674,7 @@ export default function MetadataStudioView() {
                 </form>
 
                 {/* Youtube extractor block */}
-                <div className="border-t border-white/[0.03] pt-4 space-y-3">
+                <div className="border-t border-[var(--card-border)] pt-4 space-y-3">
                   <div className="flex items-center gap-1.5">
                     <Key className="h-4 w-4 text-zinc-500" />
                     <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Competitor tag extractor</span>
@@ -668,7 +686,7 @@ export default function MetadataStudioView() {
                       placeholder="Paste YouTube Video URL..."
                       value={competitorUrl}
                       onChange={e => setCompetitorUrl(e.target.value)}
-                      className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl px-3 py-2 text-[10px] text-zinc-300 outline-none"
+                      className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-2 text-[10px] text-zinc-300 outline-none"
                     />
                     <button 
                       onClick={handleExtractTags}
@@ -689,7 +707,7 @@ export default function MetadataStudioView() {
                   {extractedTags.length > 0 && (
                     <div className="space-y-2">
                       <span className="text-[8px] uppercase font-bold text-zinc-500 tracking-wider">Extracted Cloud</span>
-                      <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto bg-black/40 p-2.5 rounded-xl border border-white/[0.02]">
+                      <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto bg-[var(--card-bg)] p-2.5 rounded-xl border border-[var(--card-border)]">
                         {extractedTags.map(tag => (
                           <span 
                             key={tag}
@@ -706,8 +724,8 @@ export default function MetadataStudioView() {
               </div>
 
               {/* Right Keyword Scatter Map */}
-              <div className="lg:col-span-2 liquid-card rounded-2xl border border-white/[0.03] p-5 flex flex-col justify-between overflow-hidden">
-                <div className="flex items-center justify-between pb-3 border-b border-white/[0.03]">
+              <div className="lg:col-span-2 card rounded-2xl p-5 flex flex-col justify-between overflow-hidden border border-[var(--card-border)]">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--card-border)]">
                   <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1">
                     <Sliders className="h-4.5 w-4.5 text-indigo-400" /> SEO Competition Scatter Map
                   </h3>
@@ -715,10 +733,10 @@ export default function MetadataStudioView() {
                 </div>
 
                 {/* 2D coordinate canvas map */}
-                <div className="flex-1 w-full h-[220px] bg-[#050508]/40 border border-white/[0.02] rounded-2xl relative overflow-hidden mt-4 p-4">
+                <div className="flex-1 w-full h-[220px] bg-[var(--card-bg)] border border-[var(--card-border)] rounded-2xl relative overflow-hidden mt-4 p-4">
                   {/* Scatter plot gridlines */}
-                  <div className="absolute inset-x-0 top-1/2 border-b border-dashed border-white/[0.015]" />
-                  <div className="absolute inset-y-0 left-1/2 border-r border-dashed border-white/[0.015]" />
+                  <div className="absolute inset-x-0 top-1/2 border-b border-dashed border-[var(--card-border)]/30" />
+                  <div className="absolute inset-y-0 left-1/2 border-r border-dashed border-[var(--card-border)]/30" />
 
                   {/* Bubble points */}
                   {keywordPoints.map((pt, i) => {
@@ -731,7 +749,7 @@ export default function MetadataStudioView() {
                         style={{ left: `${mappedX}%`, top: `${mappedY}%` }}
                       >
                         <div className="h-3 w-3 rounded-full bg-indigo-500 border border-white/10 group-hover:scale-125 transition" />
-                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/80 border border-white/[0.06] backdrop-blur-md rounded px-2 py-0.5 text-[8px] font-mono text-zinc-200 opacity-0 group-hover:opacity-100 transition whitespace-nowrap z-10 pointer-events-none">
+                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[color-mix(in_srgb,var(--card-bg)_90%,black)] border border-[var(--card-border)] rounded px-2 py-0.5 text-[8px] font-mono text-zinc-200 opacity-0 group-hover:opacity-100 transition whitespace-nowrap z-10 pointer-events-none">
                           <span className="font-bold text-indigo-400">{pt.keyword}</span> (Score: {pt.score})
                         </div>
                       </div>
@@ -743,9 +761,9 @@ export default function MetadataStudioView() {
                   <div className="absolute bottom-2 right-2 text-[7px] font-mono text-rose-500 font-bold uppercase">Low Volume / Tough Competitor (Avoid)</div>
                 </div>
 
-                <div className="flex gap-2 overflow-x-auto pt-3 border-t border-white/[0.02] mt-3">
+                <div className="flex gap-2 overflow-x-auto pt-3 border-t border-[var(--card-border)] mt-3">
                   {keywordPoints.map((pt, i) => (
-                    <div key={i} className="flex flex-col gap-1 p-2 bg-[#050508]/30 border border-white/[0.03] rounded-xl text-[9px] shrink-0 w-36">
+                    <div key={i} className="flex flex-col gap-1 p-2 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl text-[9px] shrink-0 w-36">
                       <span className="font-bold text-zinc-300 truncate">{pt.keyword}</span>
                       <div className="flex justify-between font-mono text-zinc-500 text-[8px]">
                         <span>Vol: {pt.volume}%</span>
@@ -768,8 +786,8 @@ export default function MetadataStudioView() {
               className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full items-start"
             >
               {/* Left Chapters outline generation */}
-              <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4 h-full flex flex-col justify-between overflow-hidden">
-                <div className="pb-1 border-b border-white/[0.04]">
+              <div className="card rounded-2xl p-5 space-y-4 border border-[var(--card-border)] h-full flex flex-col justify-between overflow-hidden">
+                <div className="pb-1 border-b border-[var(--card-border)]">
                   <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-widest font-mono">Chapters Timestamps Output</h3>
                   <p className="text-[10px] text-zinc-500 mt-1">Paste outlines or speech text logs to generate YouTube readable timelines.</p>
                 </div>
@@ -777,7 +795,7 @@ export default function MetadataStudioView() {
                 <textarea
                   value={scriptSnippet}
                   onChange={e => setScriptSnippet(e.target.value)}
-                  className="w-full bg-[#050508]/60 border border-white/[0.04] focus:border-indigo-500/20 rounded-xl p-3 text-xs outline-none text-zinc-300 h-28 resize-none font-mono"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] focus:border-indigo-500/20 rounded-xl p-3 text-xs outline-none text-zinc-300 h-28 resize-none font-mono"
                 />
 
                 {aiChapters && (
@@ -792,7 +810,7 @@ export default function MetadataStudioView() {
                         <span>{copiedChapters ? "Copied" : "Copy Chapters"}</span>
                       </button>
                     </div>
-                    <div className="max-h-24 overflow-y-auto bg-black/40 p-3 rounded-xl border border-white/[0.03] text-[9px] font-mono text-zinc-300 leading-relaxed whitespace-pre-wrap select-text">
+                    <div className="max-h-24 overflow-y-auto bg-[var(--card-bg)] border border-[var(--card-border)] text-[9px] font-mono text-zinc-300 leading-relaxed whitespace-pre-wrap select-text">
                       {aiChapters}
                     </div>
                   </div>
@@ -808,8 +826,8 @@ export default function MetadataStudioView() {
               </div>
 
               {/* Right title brainstorm studio */}
-              <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4 h-full flex flex-col justify-between overflow-hidden">
-                <div className="pb-1 border-b border-white/[0.04]">
+              <div className="card rounded-2xl p-5 border border-[var(--card-border)] space-y-4 h-full flex flex-col justify-between overflow-hidden">
+                <div className="pb-1 border-b border-[var(--card-border)]">
                   <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono">AI Title Brainstorm Studio</h3>
                   <p className="text-[10px] text-zinc-500 mt-1">Generate headline alternatives categorized by clickable framework triggers.</p>
                 </div>
@@ -817,11 +835,11 @@ export default function MetadataStudioView() {
                 <div className="space-y-1">
                   <label className="text-[9px] uppercase font-bold text-zinc-500">Core Topic Focus</label>
                   <div className="flex gap-2">
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={brainstormTopic}
                       onChange={e => setBrainstormTopic(e.target.value)}
-                      className="flex-1 bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-1.5 text-xs text-zinc-200 outline-none"
+                      className="flex-1 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-200 outline-none"
                     />
                     <button 
                       onClick={handleBrainstormTitles}
@@ -838,7 +856,7 @@ export default function MetadataStudioView() {
                     Object.entries(brainstormingTitles).map(([framework, headline]) => (
                       <div 
                         key={framework} 
-                        className="p-3 bg-[#050508]/40 border border-white/[0.03] rounded-xl hover:border-indigo-500/20 transition cursor-pointer select-text"
+                        className="p-3 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl hover:border-indigo-500/20 transition cursor-pointer select-text"
                         onClick={() => {
                           setVideoTitle(headline);
                           setActiveSubTab("preview");
@@ -849,7 +867,7 @@ export default function MetadataStudioView() {
                       </div>
                     ))
                   ) : (
-                    <div className="h-full flex items-center justify-center text-center p-6 text-zinc-600 text-[10px] border border-dashed border-white/[0.02] rounded-xl">
+                    <div className="h-full flex items-center justify-center text-center p-6 text-zinc-600 text-[10px] border border-dashed border-[var(--card-border)] rounded-xl">
                       Click Brainstorm above to suggest curated title hook formulas.
                     </div>
                   )}
@@ -868,8 +886,8 @@ export default function MetadataStudioView() {
               className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full items-start"
             >
               {/* Recording checklist */}
-              <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4">
-                <div className="flex items-center gap-1.5 pb-2 border-b border-white/[0.04]">
+              <div className="card rounded-2xl p-5 border border-[var(--card-border)] space-y-4">
+                <div className="flex items-center gap-1.5 pb-2 border-b border-[var(--card-border)]">
                   <Volume2 className="h-4.5 w-4.5 text-indigo-400" />
                   <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono">Pre-Shoot / Recording Checklist</h3>
                 </div>
@@ -885,7 +903,7 @@ export default function MetadataStudioView() {
                         type="checkbox"
                         checked={item.checked}
                         readOnly
-                        className="mt-0.5 accent-indigo-500 rounded bg-[#050508] border border-white/[0.05] h-3.5 w-3.5"
+                        className="mt-0.5 accent-indigo-500 rounded bg-[var(--card-bg)] border border-[var(--card-border)] h-3.5 w-3.5"
                       />
                       <span className={`text-xs ${item.checked ? "text-zinc-500 line-through" : "text-zinc-300 font-medium"}`}>
                         {item.label}
@@ -896,8 +914,8 @@ export default function MetadataStudioView() {
               </div>
 
               {/* Editing checklist */}
-              <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4">
-                <div className="flex items-center gap-1.5 pb-2 border-b border-white/[0.04]">
+              <div className="card rounded-2xl p-5 border border-[var(--card-border)] space-y-4">
+                <div className="flex items-center gap-1.5 pb-2 border-b border-[var(--card-border)]">
                   <Video className="h-4.5 w-4.5 text-emerald-400" />
                   <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono">Post-Shoot / Editing Checklist</h3>
                 </div>
@@ -913,7 +931,7 @@ export default function MetadataStudioView() {
                         type="checkbox"
                         checked={item.checked}
                         readOnly
-                        className="mt-0.5 accent-indigo-500 rounded bg-[#050508] border border-white/[0.05] h-3.5 w-3.5"
+                        className="mt-0.5 accent-indigo-500 rounded bg-[var(--card-bg)] border border-[var(--card-border)] h-3.5 w-3.5"
                       />
                       <span className={`text-xs ${item.checked ? "text-zinc-500 line-through" : "text-zinc-300 font-medium"}`}>
                         {item.label}

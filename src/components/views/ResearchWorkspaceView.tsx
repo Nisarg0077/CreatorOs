@@ -28,10 +28,29 @@ interface WebResource {
 export default function ResearchWorkspaceView() {
   const { activeIdea, updateIdea, ideas, setActiveIdea } = useStore();
 
-  // Parse resources from the active idea's referencesText column
-  const resources: WebResource[] = activeIdea?.referencesText 
-    ? JSON.parse(activeIdea.referencesText) 
-    : [];
+  // Safely parse resources from activeIdea.referencesText, gracefully handling plain text or invalid JSON
+  const resources: WebResource[] = React.useMemo(() => {
+    if (!activeIdea?.referencesText) return [];
+    try {
+      const parsed = JSON.parse(activeIdea.referencesText);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch {
+      // If referencesText was plain text (e.g. entered in IdeaVault), treat it as a note resource
+      if (typeof activeIdea.referencesText === "string" && activeIdea.referencesText.trim()) {
+        return [{
+          id: "raw-note-1",
+          title: "Research Notes",
+          url: null,
+          content: activeIdea.referencesText,
+          type: "note" as const,
+          createdAt: activeIdea.createdAt || new Date().toISOString()
+        }];
+      }
+    }
+    return [];
+  }, [activeIdea?.referencesText, activeIdea?.createdAt]);
 
   // Form input states
   const [title, setTitle] = useState("");
@@ -111,7 +130,7 @@ export default function ResearchWorkspaceView() {
   if (!activeIdea) {
     return (
       <div className="h-[calc(100vh-150px)] flex flex-col items-center justify-center text-center p-8 select-none">
-        <div className="p-4 rounded-full bg-white/[0.02] border border-white/[0.04] text-zinc-500 mb-4 animate-pulse">
+        <div className="p-4 rounded-full bg-[color-mix(in_srgb,var(--card-bg)_80%,transparent)] border border-[var(--card-border)] text-zinc-500 mb-4 animate-pulse">
           <BookOpen className="h-10 w-10 text-indigo-400" />
         </div>
         <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
@@ -127,7 +146,7 @@ export default function ResearchWorkspaceView() {
               <button
                 key={idea.id}
                 onClick={() => setActiveIdea(idea)}
-                className="w-full flex items-center justify-between p-3.5 bg-white/[0.02] border border-white/[0.04] hover:border-indigo-500/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
+                className="w-full flex items-center justify-between p-3.5 bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--primary-color)]/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
               >
                 <span className="truncate pr-2">🎬 {idea.title}</span>
                 <span className="text-[9px] uppercase font-mono text-indigo-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
@@ -171,7 +190,7 @@ export default function ResearchWorkspaceView() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="liquid-card rounded-2xl p-5 border border-white/[0.04] max-w-2xl space-y-4"
+          className="card rounded-2xl p-5 border border-[var(--card-border)] max-w-2xl space-y-4"
         >
           <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-widest font-mono">Log Reference Source</h3>
           <form onSubmit={handleAddResource} className="space-y-4">
@@ -181,7 +200,7 @@ export default function ResearchWorkspaceView() {
                 <select
                   value={type}
                   onChange={e => setType(e.target.value as any)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-2 text-xs text-zinc-300 outline-none"
                 >
                   <option value="link">Web Link Bookmark</option>
                   <option value="text">Copied Snippet Text</option>
@@ -196,7 +215,7 @@ export default function ResearchWorkspaceView() {
                   placeholder="e.g. CSS nesting standard guidelines"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
                 />
               </div>
             </div>
@@ -209,7 +228,7 @@ export default function ResearchWorkspaceView() {
                   placeholder="https://..."
                   value={url}
                   onChange={e => setUrl(e.target.value)}
-                  className="w-full bg-[#050508]/80 border border-white/[0.05] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3.5 py-2 text-xs text-zinc-200 outline-none"
                 />
               </div>
             )}
@@ -221,7 +240,7 @@ export default function ResearchWorkspaceView() {
                 placeholder="Paste reference text, copied posts, links summary, transcript excerpts..."
                 value={content}
                 onChange={e => setContent(e.target.value)}
-                className="w-full bg-[#050508]/60 border border-white/[0.04] rounded-xl p-3.5 text-xs outline-none text-zinc-300 focus:border-indigo-500/30 transition-all h-24 resize-none"
+                className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl p-3.5 text-xs outline-none text-zinc-300 focus:border-indigo-500/30 transition-all h-24 resize-none"
               />
             </div>
 
@@ -246,10 +265,10 @@ export default function ResearchWorkspaceView() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-150px)] select-none">
         {/* Left: logged resources */}
-        <div className="md:col-span-1 border border-white/[0.03] bg-zinc-950/20 backdrop-blur-sm rounded-2xl p-4 overflow-y-auto space-y-3">
+        <div className="md:col-span-1 card rounded-2xl p-4 border border-[var(--card-border)] overflow-y-auto space-y-3">
           <h3 className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Research Repository</h3>
           {resources.length === 0 ? (
-            <div className="text-center text-xs text-zinc-600 p-8 border border-dashed border-white/[0.02] rounded-xl">
+            <div className="text-center text-xs text-zinc-600 p-8 border border-dashed border-[var(--card-border)] rounded-xl">
               No references logged. Press Add above.
             </div>
           ) : (
@@ -296,7 +315,7 @@ export default function ResearchWorkspaceView() {
           {selectedResource ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full items-start">
               {/* Reference description */}
-              <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 space-y-4 flex flex-col h-full overflow-hidden">
+              <div className="card rounded-2xl border border-[var(--card-border)] p-5 space-y-4 flex flex-col h-full overflow-hidden">
                 <div className="flex items-center justify-between pb-3 border-b border-white/[0.04] shrink-0">
                   <div className="flex items-center gap-2">
                     {selectedResource.type === "link" ? (
@@ -332,7 +351,7 @@ export default function ResearchWorkspaceView() {
               </div>
 
               {/* AI summaries */}
-              <div className="liquid-card rounded-2xl border border-white/[0.03] p-5 h-full flex flex-col justify-between overflow-hidden">
+              <div className="card rounded-2xl border border-[var(--card-border)] p-5 h-full flex flex-col justify-between overflow-hidden">
                 <div className="flex items-center gap-2 pb-3 border-b border-white/[0.04] shrink-0">
                   <Sparkles className="h-4.5 w-4.5 text-indigo-400 animate-pulse" />
                   <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-widest font-sans">Research AI Summary</h3>
@@ -359,7 +378,7 @@ export default function ResearchWorkspaceView() {
               </div>
             </div>
           ) : (
-            <div className="liquid-card rounded-2xl border border-white/[0.03] p-12 text-center text-xs text-zinc-500 flex flex-col items-center justify-center gap-2 h-full">
+            <div className="card rounded-2xl border border-[var(--card-border)] p-12 text-center text-xs text-zinc-500 flex flex-col items-center justify-center gap-2 h-full">
               <NotebookPen className="h-8 w-8 text-zinc-700 animate-bounce" />
               <span>Select a logged source from the repository list to audit details.</span>
             </div>

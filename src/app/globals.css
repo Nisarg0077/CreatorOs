@@ -1,52 +1,93 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.js";
 
 @layer base {
-  :root {
+  :root,
+  .dark,
+  .dark-theme {
+    /* Theme color variables - using CSS variables for dynamic color system */
     --foreground: 0 0% 98%;
-    
-    --card: 240 10% 4% / 0.35;
-    --card-foreground: 0 0% 98%;
-    
-    --popover: 240 10% 4% / 0.9;
-    --popover-foreground: 0 0% 98%;
-    
     --primary: 250 89% 65%;
     --primary-foreground: 0 0% 100%;
-    
+
+    /* Background and surface colors */
+    --card: 240 10% 4% / 0.75;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 4% / 0.9;
+    --popover-foreground: 0 0% 98%;
+
     --secondary: 240 5% 10% / 0.6;
     --secondary-foreground: 0 0% 98%;
-    
+
     --muted: 240 5% 8% / 0.7;
     --muted-foreground: 240 5% 65%;
-    
     --accent: 250 89% 65% / 0.2;
     --accent-foreground: 250 89% 65%;
-    
+
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    
+
     --border: 240 6% 12% / 0.45;
     --input: 240 6% 12% / 0.45;
     --ring: 250 89% 65%;
-    
-    --radius: 1.25rem;
-    
-    /* Theme Adaptable CSS variables defaults */
+
+    /* Border radius */
+    --radius: 0.75rem;
+
+    /* Theme Adaptable CSS variables - minimal, clean defaults */
     --base-font-size: 14px;
-    --glass-blur: 40px;
-    --glass-opacity: 0.35;
-    --glow-opacity: 0.25;
-    --glass-border-width: 1px;
     --primary-color: #6366f1;
     --bg-canvas: #020204;
     --text-main: #f4f4f5;
     --text-sub: #a1a1aa;
-    --glass-bg: rgba(15, 15, 25, 0.45);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --card-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.6);
-    --card-shadow-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --card-border: rgba(255, 255, 255, 0.15);
+    --card-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  }
+
+  .light,
+  .light-theme {
+    /* Theme color variables */
+    --foreground: 222 47% 11%;
+    --primary: 246 80% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Background and surface colors */
+    --card: 0 0% 100% / 0.95;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100% / 0.95;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 246 80% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96% / 0.9;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96% / 0.8;
+    --muted-foreground: 215 16% 47%;
+    --accent: 246 80% 60% / 0.12;
+    --accent-foreground: 246 80% 60%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 214 32% 91% / 0.8;
+    --input: 214 32% 91% / 0.8;
+    --ring: 246 80% 60%;
+
+    /* Border radius */
+    --radius: 0.75rem;
+
+    /* Minimal clean theme defaults */
+    --base-font-size: 14px;
+    --primary-color: #4f46e5;
+    --bg-canvas: #f8fafc;
+    --text-main: #0f172a;
+    --text-sub: #64748b;
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --card-border: rgba(15, 23, 42, 0.12);
+    --card-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
   }
 }
 
@@ -54,27 +95,19 @@ html {
   font-size: var(--base-font-size) !important;
   background-color: var(--bg-canvas) !important;
   color: var(--text-main) !important;
-  transition: font-size 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+
   body {
     @apply antialiased overflow-hidden select-none relative min-h-screen;
-    background-color: transparent !important; 
+    background-color: transparent !important;
     color: var(--text-main) !important;
   }
-}
-
-/* Override standard text color classes to align with active theme variable */
-.text-zinc-100, .text-zinc-200, .text-zinc-300, .text-white {
-  color: var(--text-main) !important;
-}
-
-.text-zinc-400, .text-zinc-500 {
-  color: var(--text-sub) !important;
 }
 
 /* Custom scrollbars */
@@ -88,94 +121,61 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--card-bg);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--border);
 }
 
-/* Floating animation keyframes for background blobs */
-@keyframes liquid-float-1 {
-  0% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
-  33% { transform: translate(60px, -80px) scale(1.2) rotate(120deg); }
-  66% { transform: translate(-40px, 50px) scale(0.85) rotate(240deg); }
-  100% { transform: translate(0px, 0px) scale(1) rotate(360deg); }
+/* Smooth transition utilities */
+.transition-smooth {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes liquid-float-2 {
-  0% { transform: translate(0px, 0px) scale(1) rotate(360deg); }
-  50% { transform: translate(-70px, 80px) scale(1.15) rotate(180deg); }
-  100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+.transition-faster {
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes liquid-float-3 {
-  0% { transform: translate(0px, 0px) scale(1); }
-  50% { transform: translate(50px, 50px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-
-.animate-liquid-1 {
-  animation: liquid-float-1 22s infinite ease-in-out;
-}
-
-.animate-liquid-2 {
-  animation: liquid-float-2 26s infinite ease-in-out;
-}
-
-.animate-liquid-3 {
-  animation: liquid-float-3 18s infinite ease-in-out;
-}
-
-/* Refined Premium Liquid Glass Styles reading Custom variables */
-.liquid-glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(240%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(240%);
-  border: var(--glass-border-width) solid var(--glass-border);
-  box-shadow: var(--card-shadow), var(--card-shadow-inset);
-}
-
+/* Minimal card styles - no glass effects */
+.card,
 .liquid-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: var(--glass-border-width) solid var(--glass-border);
-  box-shadow: var(--card-shadow), var(--card-shadow-inset);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: var(--radius);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.liquid-card:hover {
-  background: var(--glass-bg);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  transform: translateY(-2px);
+.card:hover {
+  border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--primary-color) 25%, transparent);
+  transform: translateY(-1px);
 }
 
+/* Input styles - minimal with subtle focus */
 .liquid-input {
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+  border: 1px solid var(--card-border);
   color: var(--text-main);
-  box-shadow: inset 0 1.5px 0 0 rgba(0, 0, 0, 0.3);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: inset 0 1px 0 0 rgba(0, 0, 0, 0.1);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .liquid-input:focus {
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--card-bg) 90%, transparent);
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px var(--primary-color), inset 0 1.5px 0 0 rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 20%, transparent), inset 0 1px 0 0 rgba(0, 0, 0, 0.15);
 }
 
+/* Tab styles */
 .liquid-tab-active {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--primary-color) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 30%, transparent);
 }
 
-/* Glass highlight reflection */
+/* Glass highlight reflection - subtle shine effect */
 .specular-reflection {
   position: relative;
   overflow: hidden;
@@ -188,12 +188,10 @@ html {
   left: -150%;
   width: 50%;
   height: 100%;
-  background: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.04) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(to right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.1) 50%,
+      rgba(255, 255, 255, 0) 100%);
   transform: skewX(-25deg);
   transition: 0.85s;
 }
@@ -202,6 +200,7 @@ html {
   left: 150%;
 }
 
+/* Electron titlebar drag areas */
 .titlebar-drag {
   -webkit-app-region: drag;
 }
@@ -211,81 +210,141 @@ html {
 }
 
 /* ==========================================
-   Light Theme Comprehensive Overrides
+   Light Theme Typography and Contrast
    ========================================== */
+.light,
 .light-theme {
   color: #0f172a !important;
 }
 
-.light-theme .bg-black\/20 {
-  background-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.light-theme .bg-zinc-950\/20 {
-  background-color: rgba(0, 0, 0, 0.02) !important;
-  border-color: rgba(0, 0, 0, 0.05) !important;
-}
-
-.light-theme .bg-black\/40 {
-  background-color: rgba(255, 255, 255, 0.6) !important;
-  color: #0f172a !important;
-}
-
-.light-theme .bg-\[\#050508\]\/80,
-.light-theme .bg-\[\#050508\]\/60,
-.light-theme .bg-\[\#050508\]\/40,
-.light-theme .bg-\[\#050508\] {
-  background-color: rgba(0, 0, 0, 0.03) !important;
-  color: #0f172a !important;
-}
-
-.light-theme .bg-\[\#0e0e13\],
-.light-theme .bg-\[\#0e0e13\]\/85,
-.light-theme .bg-\[\#0e0e13\]\/90 {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+/* Cards and containers in light theme */
+.light .card,
+.light-theme .card {
+  background: rgba(255, 255, 255, 0.95) !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
-  color: #0f172a !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04) !important;
 }
 
-.light-theme select option {
+.light .card:hover,
+.light-theme .card:hover {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  box-shadow: 0 8px 24px -8px rgba(99, 102, 241, 0.25), 0 0 12px -4px rgba(99, 102, 241, 0.15) !important;
+  transform: translateY(-1px);
+}
+
+/* Form inputs, textareas, selects in light theme */
+.light-theme input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.light-theme textarea,
+.light-theme select,
+.light-theme .liquid-input,
+.light input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.light textarea,
+.light select,
+.light .liquid-input {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 1px 0 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+.light-theme input:focus,
+.light-theme textarea:focus,
+.light-theme select:focus,
+.light-theme .liquid-input:focus,
+.light input:focus,
+.light textarea:focus,
+.light select:focus,
+.light .liquid-input:focus {
+  background-color: #ffffff !important;
+  border-color: var(--primary-color, #4f46e5) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+}
+
+.light-theme input::placeholder,
+.light-theme textarea::placeholder,
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.light-theme select option,
+.light select option {
   background-color: #ffffff !important;
   color: #0f172a !important;
 }
 
-.light-theme input,
-.light-theme select,
-.light-theme textarea {
-  color: #0f172a !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
-}
-
-.light-theme input::placeholder,
-.light-theme textarea::placeholder {
-  color: #64748b !important;
-}
-
-/* Dashboard chart adjustments */
-.light-theme text {
-  fill: #475569 !important;
-}
-
-/* Kanban / Vault custom overrides */
-.light-theme .text-zinc-300,
-.light-theme .text-zinc-200,
-.light-theme .text-white {
-  color: #0f172a !important;
-}
-
-.light-theme .text-zinc-400,
-.light-theme .text-zinc-500 {
-  color: #475569 !important;
-}
-
-.light-theme .border-white\/\[0\.03\],
-.light-theme .border-white\/\[0\.04\],
-.light-theme .border-white\/\[0\.05\],
-.light-theme .border-white\/\[0\.06\],
-.light-theme .border-white\/5 {
+/* Sidebar & Header in light theme */
+.light-theme aside,
+.light aside {
+  background-color: rgba(255, 255, 255, 0.92) !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
+.light-theme header,
+.light header {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Primary color button styles */
+.btn-primary,
+button.bg-indigo-600,
+button.bg-indigo-500,
+.bg-indigo-600:not([data-keep-color]),
+.bg-indigo-500:not([data-keep-color]) {
+  background-color: var(--primary-color) !important;
+  color: #ffffff !important;
+}
+
+button.bg-indigo-600:hover,
+button.bg-indigo-500:hover,
+.bg-indigo-600:hover,
+.bg-indigo-500:hover {
+  filter: brightness(1.1);
+}
+
+.text-indigo-400:not([data-keep-color]),
+.text-indigo-500:not([data-keep-color]),
+.text-indigo-600:not([data-keep-color]) {
+  color: var(--primary-color) !important;
+}
+
+.border-indigo-400:not([data-keep-color]),
+.border-indigo-500:not([data-keep-color]),
+.border-indigo-600:not([data-keep-color]) {
+  border-color: var(--primary-color) !important;
+}
+
+.border-indigo-500\/20,
+.border-indigo-500\/30,
+.border-indigo-500\/40,
+.border-indigo-500\/50,
+.border-indigo-600\/20,
+.border-indigo-600\/30,
+.border-indigo-600\/40 {
+  border-color: color-mix(in srgb, var(--primary-color) 35%, transparent) !important;
+}
+
+.bg-indigo-500\/10,
+.bg-indigo-500\/15,
+.bg-indigo-500\/20,
+.bg-indigo-600\/10,
+.bg-indigo-600\/15,
+.bg-indigo-600\/20 {
+  background-color: color-mix(in srgb, var(--primary-color) 15%, transparent) !important;
+}
+
+.focus\:border-indigo-500\/30:focus,
+.focus\:border-indigo-500\/40:focus,
+.focus\:border-indigo-500:focus {
+  border-color: var(--primary-color) !important;
+}
+
+button.bg-indigo-600,
+button[class*="bg-indigo-"] {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-color) 35%, transparent) !important;
+}
+button.bg-indigo-600:hover,
+button[class*="bg-indigo-"]:hover {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary-color) 45%, transparent) !important;
+}
