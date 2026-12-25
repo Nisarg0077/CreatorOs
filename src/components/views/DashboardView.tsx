@@ -105,8 +105,16 @@ export default function DashboardView() {
 
   const recentIdeas = ideas.filter(idea => idea.status === "Idea").slice(0, 5);
 
-  // Parse YouTube credentials connection state
-  const isYoutubeConnected = !!(settings?.apiKey || settings?.apiEndpoint?.includes("youtube") || settings?.defaultDescription?.includes("Channel"));
+  // Parse YouTube credentials connection state from brandFonts (not AI apiKey)
+  const isYoutubeConnected = React.useMemo(() => {
+    try {
+      if (!settings?.brandFonts) return false;
+      const ytObj = JSON.parse(settings.brandFonts);
+      return Boolean(ytObj?.apiKey?.trim() || ytObj?.channelId?.trim());
+    } catch {
+      return false;
+    }
+  }, [settings?.brandFonts]);
   
   // Custom stats 
   const statCards = [
@@ -322,8 +330,8 @@ export default function DashboardView() {
                     <stop offset="100%" stopColor="var(--primary-color)" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
-                <motion.path d={areaD} fill="url(#chart-gradient)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} />
-                <motion.path d={pathD} fill="none" stroke="var(--primary-color)" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5 }} />
+                <motion.path key={`area-${activeChartMetric}`} d={areaD} fill="url(#chart-gradient)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} />
+                <motion.path key={`line-${activeChartMetric}`} d={pathD} fill="none" stroke="var(--primary-color)" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5 }} />
                 
                 {points.map((pt, i) => {
                   const svgX = (pt.x / 100) * 580 + 10;

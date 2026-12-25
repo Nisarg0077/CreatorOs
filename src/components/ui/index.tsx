@@ -34,24 +34,50 @@ type AppleSelectProps = Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "onC
   onChange?: (event: { target: { value: string } }) => void;
 };
 
-export function AppleSelect({ options: suppliedOptions, onValueChange, onChange, children, ...props }: AppleSelectProps) {
+function extractOptionLabel(node: React.ReactNode, fallback: string): string {
+  if (node === null || node === undefined) return fallback;
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) {
+    return node.map(part => extractOptionLabel(part, "")).join("");
+  }
+  return fallback;
+}
+
+export function AppleSelect({ options: suppliedOptions, onValueChange, onChange, children, className = "", style, placeholder = "Select an option", ...props }: AppleSelectProps & { placeholder?: string }) {
   const [open, setOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const options = suppliedOptions ?? React.Children.toArray(children).flatMap(child => {
     if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) return [];
     const value = child.props.value;
     if (value === undefined) return [];
-    return [{ value, label: String(child.props.children ?? value) }];
+    return [{ value, label: extractOptionLabel(child.props.children, value) }];
   });
-  const selected = options.find(option => option.value === props.value) ?? options[0];
+  const selectedIndex = options.findIndex(option => option.value === props.value);
+  const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
   useEffect(() => {
     if (!open) return;
+    setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setHighlightedIndex(i => (options.length === 0 ? -1 : (i + 1) % options.length));
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setHighlightedIndex(i => (options.length === 0 ? -1 : (i - 1 + options.length) % options.length));
+      } else if (event.key === "Enter" && highlightedIndex >= 0 && options[highlightedIndex]) {
+        event.preventDefault();
+        const option = options[highlightedIndex];
+        onValueChange?.(option.value);
+        onChange?.({ target: { value: option.value } });
+        setOpen(false);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -59,10 +85,10 @@ export function AppleSelect({ options: suppliedOptions, onValueChange, onChange,
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, options.length, highlightedIndex, selectedIndex]);
 
   return (
-    <div ref={rootRef} className={`relative min-w-0 ${props.className || ""}`}>
+    <div ref={rootRef} className="relative min-w-0">
       <button
         type="button"
         id={props.id}
@@ -71,9 +97,10 @@ export function AppleSelect({ options: suppliedOptions, onValueChange, onChange,
         aria-expanded={open}
         aria-label={props["aria-label"]}
         onClick={() => setOpen(value => !value)}
-        className="glass-select flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium"
+        style={style}
+        className={`glass-select flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium ${className}`}
       >
-        <span className="truncate">{selected?.label ?? "Select an option"}</span>
+        <span className={`truncate ${selected ? "" : "text-[var(--text-sub)]"}`}>{selected?.label ?? placeholder}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--text-sub)] transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence>
@@ -87,20 +114,22 @@ export function AppleSelect({ options: suppliedOptions, onValueChange, onChange,
             aria-label={props["aria-label"]}
             className="absolute left-0 right-0 top-full z-[80] max-h-72 overflow-y-auto rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--bg-canvas)_88%,#171821)] p-1.5 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
           >
-            {options.map(option => {
+            {options.map((option, index) => {
               const isSelected = option.value === props.value;
+              const isHighlighted = index === highlightedIndex;
               return (
                 <button
                   key={option.value}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
+                  onMouseEnter={() => setHighlightedIndex(index)}
                   onClick={() => {
                     onValueChange?.(option.value);
                     onChange?.({ target: { value: option.value } });
                     setOpen(false);
                   }}
-                  className={`flex min-h-9 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-[color-mix(in_srgb,var(--primary-color)_18%,transparent)] text-[var(--text-main)]" : "text-[var(--text-sub)] hover:bg-white/[0.07] hover:text-[var(--text-main)]"}`}
+                  className={`flex min-h-9 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-[color-mix(in_srgb,var(--primary-color)_18%,transparent)] text-[var(--text-main)]" : isHighlighted ? "bg-white/[0.07] text-[var(--text-main)]" : "text-[var(--text-sub)] hover:bg-white/[0.07] hover:text-[var(--text-main)]"}`}
                 >
                   <span className="truncate">{option.label}</span>
                   {isSelected && <Check className="h-4 w-4 shrink-0 text-[var(--primary-color)]" />}

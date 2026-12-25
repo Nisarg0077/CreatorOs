@@ -38,14 +38,14 @@ export default function Home() {
 
   return (
     <AppShell>
-      <AnimatePresence mode="sync" initial={false}>
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={activeView}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
-          className="h-full w-full min-h-0"
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.14, ease: "easeOut" }}
+          className="w-full min-h-0"
         >
           {renderActiveView()}
         </motion.div>

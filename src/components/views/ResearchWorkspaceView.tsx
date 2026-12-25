@@ -68,12 +68,27 @@ export default function ResearchWorkspaceView() {
   // Reset states on activeIdea context change
   useEffect(() => {
     if (resources.length > 0) {
-      setSelectedResource(resources[0]);
+      setSelectedResource(prev =>
+        prev && resources.some(r => r.id === prev.id) ? prev : resources[0]
+      );
     } else {
       setSelectedResource(null);
     }
     setAiSummary("");
-  }, [activeIdea?.id]);
+  }, [activeIdea?.id, resources]);
+
+  const getSafeExternalUrl = (rawUrl: string | null): string | null => {
+    if (!rawUrl) return null;
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.toString();
+      }
+    } catch {
+      // Invalid URL
+    }
+    return null;
+  };
 
   const handleAddResource = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,20 +149,20 @@ export default function ResearchWorkspaceView() {
         <div className="p-4 rounded-full bg-[color-mix(in_srgb,var(--card-bg)_80%,transparent)] border border-[var(--card-border)] text-zinc-500 mb-4 animate-pulse">
           <BookOpen className="h-10 w-10 text-indigo-400" />
         </div>
-        <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
-        <p className="text-xs text-zinc-500 max-w-sm mt-2 leading-relaxed">
+        <h2 className="text-sm font-bold text-slate-800 dark:text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
+        <p className="text-xs text-slate-600 dark:text-zinc-500 max-w-sm mt-2 leading-relaxed">
           Research references and bookmarks are tied contextually to individual videos. Select a video from the active project list below to load its repository:
         </p>
 
         <div className="mt-6 w-full max-w-md space-y-2">
           {ideas.length === 0 ? (
-            <p className="text-[10px] text-zinc-600 font-mono">Create an idea in the Idea Vault to start researching.</p>
+            <p className="text-[10px] text-slate-500 dark:text-zinc-600 font-mono">Create an idea in the Idea Vault to start researching.</p>
           ) : (
             ideas.slice(0, 4).map((idea) => (
               <button
                 key={idea.id}
                 onClick={() => setActiveIdea(idea)}
-                className="w-full flex items-center justify-between p-3.5 bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--primary-color)]/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
+                className="w-full flex items-center justify-between p-3.5 bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--primary-color)]/30 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition group"
               >
                 <span className="truncate pr-2">🎬 {idea.title}</span>
                 <span className="text-[9px] uppercase font-mono text-indigo-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
@@ -167,15 +182,15 @@ export default function ResearchWorkspaceView() {
       <div className="flex items-center justify-between select-none">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              <SearchCode className="h-5 w-5 text-indigo-400" />
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <SearchCode className="h-5 w-5 text-indigo-500 dark:text-indigo-400" />
               <span>Research Workspace</span>
             </h1>
-            <span className="text-[9px] uppercase font-bold text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">
+            <span className="text-[9px] uppercase font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">
               Scope: {activeIdea.title}
             </span>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">Collect bookmarks, text snippets, and link notes. Leverage AI to summarize structures and extract insights.</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">Collect bookmarks, text snippets, and link notes. Leverage AI to summarize structures and extract insights.</p>
         </div>
 
         <button
@@ -287,18 +302,18 @@ export default function ResearchWorkspaceView() {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-[10px] font-bold text-zinc-200 line-clamp-1 group-hover:text-white transition">
+                  <span className="text-[10px] font-bold text-slate-800 dark:text-zinc-200 line-clamp-1 group-hover:text-slate-950 dark:group-hover:text-white transition">
                     {resource.title}
                   </span>
                   <button 
                     onClick={(e) => handleDeleteResource(resource.id, e)}
-                    className="opacity-0 group-hover:opacity-100 transition text-zinc-500 hover:text-rose-400"
+                    className="opacity-0 group-hover:opacity-100 transition text-slate-400 dark:text-zinc-500 hover:text-rose-500 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
                 
-                <p className="text-[10px] text-zinc-500 line-clamp-2 leading-relaxed">
+                <p className="text-[10px] text-slate-600 dark:text-zinc-500 line-clamp-2 leading-relaxed">
                   {resource.content}
                 </p>
 
@@ -324,21 +339,21 @@ export default function ResearchWorkspaceView() {
                     ) : (
                       <NotebookPen className="h-4.5 w-4.5 text-indigo-400" />
                     )}
-                    <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest">{selectedResource.title}</h3>
+                    <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-widest">{selectedResource.title}</h3>
                   </div>
-                  {selectedResource.url && (
+                  {getSafeExternalUrl(selectedResource.url) && (
                     <a
-                      href={selectedResource.url}
+                      href={getSafeExternalUrl(selectedResource.url)!}
                       target="_blank"
-                      rel="noreferrer"
-                      className="text-zinc-500 hover:text-zinc-300 text-[10px] font-bold font-mono flex items-center gap-1"
+                      rel="noopener noreferrer"
+                      className="text-slate-500 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-zinc-300 text-[10px] font-bold font-mono flex items-center gap-1"
                     >
                       Visit <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>
 
-                <div className="flex-1 overflow-y-auto bg-black/40 border border-white/[0.03] rounded-xl p-4 text-xs text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap select-text">
+                <div className="flex-1 overflow-y-auto bg-slate-100 dark:bg-black/40 border border-[var(--card-border)] rounded-xl p-4 text-xs text-slate-800 dark:text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap select-text">
                   {selectedResource.content}
                 </div>
 
@@ -364,12 +379,12 @@ export default function ResearchWorkspaceView() {
                       Thinking... Parsing reference nodes...
                     </div>
                   ) : aiSummary ? (
-                    <p className="text-xs text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap">
+                    <p className="text-xs text-slate-800 dark:text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap">
                       {aiSummary}
                     </p>
                   ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-zinc-600 gap-2 border border-dashed border-white/[0.02] rounded-xl">
-                      <Sparkles className="h-8 w-8 text-zinc-800" />
+                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 dark:text-zinc-600 gap-2 border border-dashed border-[var(--card-border)] rounded-xl">
+                      <Sparkles className="h-8 w-8 text-slate-400 dark:text-zinc-800" />
                       <p className="text-[10px] leading-normal font-sans">
                         Press the button on the left panel to summarize key insights and hooks automatically.
                       </p>

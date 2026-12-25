@@ -1,55 +1,38 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { 
   TrendingUp, 
   Plus, 
   Trash2, 
-  ExternalLink,
   Award,
   Video,
   Smile,
   Sliders
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-
-interface Competitor {
-  id: string;
-  channelName: string;
-  subscribers: string;
-  strengths: string;
-  weaknesses: string;
-  thumbnailStyle: string;
-  editingStyle: string;
-  hookStyle: string;
-  notes: string;
-}
+import { motion } from "framer-motion";
+import { ipc, type Competitor } from "../../lib/ipc";
 
 export default function CompetitorAnalysisView() {
-  const [competitors, setCompetitors] = useState<Competitor[]>([
-    {
-      id: "1",
-      channelName: "DesignCode",
-      subscribers: "1.2M",
-      strengths: "Incredibly polished Framer motion animations, high production value overlays, very clear educational structure.",
-      weaknesses: "Infrequent uploads, sometimes pacing feels slow during raw coding sections.",
-      thumbnailStyle: "Vibrant neon purple mesh, clean 3D typography, subtle floating assets.",
-      editingStyle: "Pacing is fluid, zooming onto code snippets, smooth slide transition sheets.",
-      hookStyle: "Begins with a fully rendered beautiful final application demo to capture interest.",
-      notes: "Incorporate their B-roll style for code zoom-ins."
-    },
-    {
-      id: "2",
-      channelName: "TechMinimalist",
-      subscribers: "450K",
-      strengths: "Minimalist ambient audio design, premium cinematic desk setups lighting B-rolls, concise storytelling.",
-      weaknesses: "Fewer details on code logic, focuses heavily on setup aesthetics.",
-      thumbnailStyle: "Sleek low-contrast photo of clean workspace, tiny subtle white sans-serif subtitle.",
-      editingStyle: "Slow panning camera, relaxing lo-fi background beats, high contrast white text overlays.",
-      hookStyle: "Starts with a silent 3-second coffee pour/room ambiance shot before talking.",
-      notes: "Hook structure is worth testing on vlog reviews."
-    }
-  ]);
+  const [competitors, setCompetitors] = useState<Competitor[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    ipc.competitors.list()
+      .then((rows) => {
+        if (!cancelled) setCompetitors(rows);
+      })
+      .catch((err) => {
+        console.error("Failed to load competitors:", err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Form states
   const [channelName, setChannelName] = useState("");
@@ -62,36 +45,53 @@ export default function CompetitorAnalysisView() {
   const [notes, setNotes] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
 
-  const handleAddCompetitor = (e: React.FormEvent) => {
+  const handleAddCompetitor = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!channelName.trim()) return;
 
+    const id = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : Math.random().toString(36).substring(2, 11);
+    const now = new Date().toISOString();
     const newComp: Competitor = {
-      id: Math.random().toString(36).substring(2, 9),
-      channelName,
+      id,
+      channelName: channelName.trim(),
       subscribers: subscribers || "N/A",
       strengths: strengths || "N/A",
       weaknesses: weaknesses || "N/A",
       thumbnailStyle: thumbnailStyle || "N/A",
       editingStyle: editingStyle || "N/A",
       hookStyle: hookStyle || "N/A",
-      notes: notes || "N/A"
+      notes: notes || "N/A",
+      createdAt: now,
+      updatedAt: now,
     };
 
-    setCompetitors(prev => [newComp, ...prev]);
-    setChannelName("");
-    setSubscribers("");
-    setStrengths("");
-    setWeaknesses("");
-    setThumbnailStyle("");
-    setEditingStyle("");
-    setHookStyle("");
-    setNotes("");
-    setShowAddForm(false);
+    try {
+      await ipc.competitors.create(newComp);
+      const updated = await ipc.competitors.list();
+      setCompetitors(updated);
+      setChannelName("");
+      setSubscribers("");
+      setStrengths("");
+      setWeaknesses("");
+      setThumbnailStyle("");
+      setEditingStyle("");
+      setHookStyle("");
+      setNotes("");
+      setShowAddForm(false);
+    } catch (err) {
+      console.error("Failed to save competitor:", err);
+    }
   };
 
-  const handleDeleteCompetitor = (id: string) => {
-    setCompetitors(prev => prev.filter(c => c.id !== id));
+  const handleDeleteCompetitor = async (id: string) => {
+    try {
+      await ipc.competitors.delete(id);
+      setCompetitors(prev => prev.filter(c => c.id !== id));
+    } catch (err) {
+      console.error("Failed to delete competitor:", err);
+    }
   };
 
   return (
@@ -99,11 +99,11 @@ export default function CompetitorAnalysisView() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-indigo-400" />
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-indigo-500 dark:text-indigo-400" />
             <span>Competitor Analysis</span>
           </h1>
-          <p className="text-xs text-zinc-400">Track and study channels in your niche. Benchmark strengths, editing pacing, and thumbnail branding styles.</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-400">Track and study channels in your niche. Benchmark strengths, editing pacing, and thumbnail branding styles.</p>
         </div>
 
         <button
@@ -232,8 +232,12 @@ export default function CompetitorAnalysisView() {
 
       {/* Grid of Competitors */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 select-none">
-        {competitors.length === 0 ? (
-          <div className="card col-span-2 rounded-2xl p-8 border border-[var(--card-border)] text-center text-xs text-zinc-500">
+        {loading ? (
+          <div className="card col-span-2 rounded-2xl p-8 border border-[var(--card-border)] text-center text-xs text-slate-500 dark:text-zinc-400">
+            Loading competitors...
+          </div>
+        ) : competitors.length === 0 ? (
+          <div className="card col-span-2 rounded-2xl p-8 border border-[var(--card-border)] text-center text-xs text-slate-500 dark:text-zinc-400">
             No competitor channels registered. Press Add Channel above.
           </div>
         ) : (
@@ -243,18 +247,18 @@ export default function CompetitorAnalysisView() {
               key={comp.id}
               className="card rounded-2xl p-5 border border-[var(--card-border)] flex flex-col justify-between space-y-4"
             >
-              <div className="flex items-start justify-between pb-3 border-b border-white/[0.04]">
+              <div className="flex items-start justify-between pb-3 border-b border-[var(--card-border)]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-white">{comp.channelName}</h3>
-                    <span className="text-[9px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 font-semibold font-mono">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">{comp.channelName}</h3>
+                    <span className="text-[9px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 font-semibold font-mono">
                       {comp.subscribers} Subs
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => handleDeleteCompetitor(comp.id)}
-                  className="text-zinc-600 hover:text-rose-400 p-1 transition"
+                  className="text-slate-400 dark:text-zinc-600 hover:text-rose-500 dark:hover:text-rose-400 p-1 transition"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -262,31 +266,45 @@ export default function CompetitorAnalysisView() {
 
               <div className="space-y-3.5 text-xs">
                 <div className="space-y-1">
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
-                    <Award className="h-3 w-3 text-emerald-400" /> Strengths & Positioning
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                    <Award className="h-3 w-3 text-emerald-500 dark:text-emerald-400" /> Strengths & Positioning
                   </span>
-                  <p className="text-zinc-300 leading-relaxed text-[11px]">{comp.strengths}</p>
+                  <p className="text-slate-700 dark:text-zinc-300 leading-relaxed text-[11px]">{comp.strengths}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
-                    <Video className="h-3 w-3 text-indigo-400" /> Editing & Branding Pacing
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                    <TrendingUp className="h-3 w-3 text-rose-500 dark:text-rose-400" /> Weaknesses & Gaps
                   </span>
-                  <p className="text-zinc-300 leading-relaxed text-[11px]">{comp.editingStyle}</p>
+                  <p className="text-slate-700 dark:text-zinc-300 leading-relaxed text-[11px]">{comp.weaknesses}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
-                    <Smile className="h-3 w-3 text-amber-400" /> Hook Structure Style
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                    <Sliders className="h-3 w-3 text-fuchsia-500 dark:text-fuchsia-400" /> Thumbnail Style
                   </span>
-                  <p className="text-zinc-300 leading-relaxed text-[11px]">{comp.hookStyle}</p>
+                  <p className="text-slate-700 dark:text-zinc-300 leading-relaxed text-[11px]">{comp.thumbnailStyle}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
-                    <Sliders className="h-3 w-3 text-zinc-400" /> Takeaway Notes
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                    <Video className="h-3 w-3 text-indigo-500 dark:text-indigo-400" /> Editing & Branding Pacing
                   </span>
-                  <p className="text-zinc-400 leading-relaxed text-[11px] font-mono italic">{comp.notes}</p>
+                  <p className="text-slate-700 dark:text-zinc-300 leading-relaxed text-[11px]">{comp.editingStyle}</p>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                    <Smile className="h-3 w-3 text-amber-500 dark:text-amber-400" /> Hook Structure Style
+                  </span>
+                  <p className="text-slate-700 dark:text-zinc-300 leading-relaxed text-[11px]">{comp.hookStyle}</p>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                    <Sliders className="h-3 w-3 text-slate-400 dark:text-zinc-400" /> Takeaway Notes
+                  </span>
+                  <p className="text-slate-600 dark:text-zinc-400 leading-relaxed text-[11px] font-mono italic">{comp.notes}</p>
                 </div>
               </div>
             </motion.div>

@@ -27,6 +27,73 @@
 :root {
   --ui-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --ui-duration: 180ms;
+  --glass-overlay-backdrop: rgba(2, 2, 4, 0.65);
+  --glass-overlay-backdrop-dark: rgba(0, 0, 0, 0.78);
+  --glass-modal-backdrop: rgba(2, 2, 4, 0.68);
+  --glass-modal-backdrop-dark: rgba(0, 0, 0, 0.8);
+  --glass-shadow: 0 24px 70px -24px rgba(0, 0, 0, 0.72);
+}
+
+.glass-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--primary-color);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 65%, white);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--primary-color) 32%, transparent);
+  transition: filter var(--ui-duration) var(--ui-ease), transform var(--ui-duration) var(--ui-ease), box-shadow var(--ui-duration) var(--ui-ease);
+  cursor: pointer;
+}
+
+.glass-button-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary-color) 42%, transparent);
+}
+
+.glass-button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.glass-button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent);
+  border: 1px solid var(--card-border);
+  transition: background-color var(--ui-duration) var(--ui-ease), border-color var(--ui-duration) var(--ui-ease), color var(--ui-duration) var(--ui-ease);
+  cursor: pointer;
+}
+
+.glass-button-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--card-bg) 96%, transparent);
+  border-color: color-mix(in srgb, var(--primary-color) 35%, var(--card-border));
+}
+
+.glass-button-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.glass-dropdown {
+  background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  color: var(--text-main);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
 }
 
 body {

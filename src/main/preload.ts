@@ -26,6 +26,11 @@ contextBridge.exposeInMainWorld("electron", {
     get: () => ipcRenderer.invoke("settings:get"),
     update: (data: any) => ipcRenderer.invoke("settings:update", data),
   },
+  competitors: {
+    list: () => ipcRenderer.invoke("competitors:list"),
+    create: (competitor: any) => ipcRenderer.invoke("competitors:create", competitor),
+    delete: (id: string) => ipcRenderer.invoke("competitors:delete", id),
+  },
   ai: {
     chat: (prompt: string) => ipcRenderer.invoke("ai:chat", prompt),
     testConnection: (config: any) => ipcRenderer.invoke("ai:test-connection", config),

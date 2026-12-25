@@ -1,7 +1,7 @@
 "use client";
 import { AppleSelect } from "../../components/ui";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useStore } from "../../hooks/useStore";
 import {
   Plus,
@@ -36,7 +36,8 @@ const STATUSES = [
   "Editing",
   "Thumbnail",
   "Scheduled",
-  "Published"
+  "Published",
+  "Archived"
 ] as const;
 
 type InspectorTab = "concept" | "research" | "script" | "packaging" | "analytics";
@@ -53,6 +54,8 @@ export default function IdeaVaultView() {
   } = useStore();
 
   const [viewType, setViewType] = useState<"board" | "list">("board");
+  const [draggedIdeaId, setDraggedIdeaId] = useState<string | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<string | null>(null);
   
   // Inspector Overlay states
   const [selectedIdea, setSelectedIdea] = useState<Idea | null>(null);
@@ -119,11 +122,44 @@ export default function IdeaVaultView() {
     }
   };
 
+  const handleDropOnColumn = async (targetStatus: (typeof STATUSES)[number], e: React.DragEvent) => {
+    e.preventDefault();
+    const ideaId = e.dataTransfer.getData("text/plain") || draggedIdeaId;
+    setDragOverStatus(null);
+    setDraggedIdeaId(null);
+
+    if (!ideaId) return;
+    const idea = ideas.find((i) => i.id === ideaId);
+    if (!idea || idea.status === targetStatus) return;
+
+    await updateIdea(idea.id, { status: targetStatus });
+    if (selectedIdea?.id === idea.id) {
+      setSelectedIdea((prev) => (prev ? { ...prev, status: targetStatus } : null));
+    }
+  };
+
+  const pendingUpdatesRef = useRef<Map<string, { timer: ReturnType<typeof setTimeout>; fields: Partial<Idea> }>>(new Map());
+
+  useEffect(() => {
+    return () => {
+      pendingUpdatesRef.current.forEach(({ timer }) => clearTimeout(timer));
+      pendingUpdatesRef.current.clear();
+    };
+  }, []);
+
   const handleUpdateField = async (id: string, field: keyof Idea, value: any) => {
-    await updateIdea(id, { [field]: value });
     if (selectedIdea && selectedIdea.id === id) {
       setSelectedIdea(prev => prev ? { ...prev, [field]: value } : null);
     }
+
+    const existing = pendingUpdatesRef.current.get(id);
+    if (existing) clearTimeout(existing.timer);
+    const mergedFields = { ...(existing?.fields || {}), [field]: value };
+    const timer = setTimeout(() => {
+      pendingUpdatesRef.current.delete(id);
+      void updateIdea(id, mergedFields);
+    }, 350);
+    pendingUpdatesRef.current.set(id, { timer, fields: mergedFields });
   };
 
   return (
@@ -175,10 +211,30 @@ export default function IdeaVaultView() {
         <div className="flex gap-4 overflow-x-auto pb-4 h-[calc(100vh-150px)] select-none">
           {STATUSES.map((status) => {
             const statusIdeas = ideas.filter((idea) => idea.status === status);
+            const isDragTarget = dragOverStatus === status;
             return (
               <div
                 key={status}
-                className="w-72 shrink-0 flex flex-col h-full bg-[var(--card-bg)]/60 dark:bg-zinc-950/20 border border-[var(--card-border)] rounded-2xl p-3 overflow-hidden"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dragOverStatus !== status) {
+                    setDragOverStatus(status);
+                  }
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setDragOverStatus((prev) => (prev === status ? null : prev));
+                  }
+                }}
+                onDrop={(e) => {
+                  void handleDropOnColumn(status, e);
+                }}
+                className={`w-72 shrink-0 flex flex-col h-full border rounded-2xl p-3 overflow-hidden transition-all duration-200 ${
+                  isDragTarget
+                    ? "border-[var(--primary-color)] bg-[color-mix(in_srgb,var(--primary-color)_10%,transparent)] shadow-[0_0_24px_-8px_color-mix(in_srgb,var(--primary-color)_45%,transparent)]"
+                    : "bg-[var(--card-bg)]/60 dark:bg-zinc-950/20 border-[var(--card-border)]"
+                }`}
               >
                 {/* Column Header */}
                 <div className="flex items-center justify-between mb-3 px-1 shrink-0">
@@ -192,14 +248,28 @@ export default function IdeaVaultView() {
 
                 {/* Cards Container */}
                 <div className="flex-1 overflow-y-auto space-y-3.5 pr-0.5">
-                  {statusIdeas.map((idea) => (
+                  {statusIdeas.map((idea) => {
+                    const isDragging = draggedIdeaId === idea.id;
+                    return (
                     <div
                       key={idea.id}
+                      draggable
+                      onDragStart={(e) => {
+                        setDraggedIdeaId(idea.id);
+                        e.dataTransfer.setData("text/plain", idea.id);
+                        e.dataTransfer.effectAllowed = "move";
+                      }}
+                      onDragEnd={() => {
+                        setDraggedIdeaId(null);
+                        setDragOverStatus(null);
+                      }}
                       onClick={() => {
                         setSelectedIdea(idea);
                         setInspectorTab("concept");
                       }}
-                      className={`card rounded-2xl p-4.5 border border-[var(--card-border)] hover:shadow-md transition-all duration-300 ${
+                      className={`card relative rounded-2xl p-4.5 border border-[var(--card-border)] hover:shadow-md transition-all duration-200 cursor-grab active:cursor-grabbing ${
+                        isDragging ? "opacity-40 scale-[0.98]" : ""
+                      } ${
                         activeIdea?.id === idea.id ? "border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.15)] bg-indigo-500/[0.02]" : ""
                       }`}
                     >
@@ -230,31 +300,33 @@ export default function IdeaVaultView() {
                         </p>
                       )}
 
-                      <div className="flex items-center justify-between border-t border-white/[0.03] pt-2 mt-1">
+                      <div className="flex items-center justify-between border-t border-[var(--card-border)] pt-2 mt-1">
                         {/* Move state triggers */}
                         <div className="flex items-center gap-1">
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleMoveStatus(idea, "prev");
                             }}
-                            className="p-1 rounded bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.06] text-zinc-400 transition"
+                            className="p-1 rounded bg-slate-200/50 dark:bg-white/[0.02] border border-[var(--card-border)] hover:bg-slate-300/60 dark:hover:bg-white/[0.06] text-slate-500 dark:text-zinc-400 transition"
                           >
                             <ChevronLeft className="h-3 w-3" />
                           </button>
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleMoveStatus(idea, "next");
                             }}
-                            className="p-1 rounded bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.06] text-zinc-400 transition"
+                            className="p-1 rounded bg-slate-200/50 dark:bg-white/[0.02] border border-[var(--card-border)] hover:bg-slate-300/60 dark:hover:bg-white/[0.06] text-slate-500 dark:text-zinc-400 transition"
                           >
                             <ChevronRight className="h-3 w-3" />
                           </button>
                         </div>
 
                         {/* Forecast views or actual performance badge */}
-                        <span className="text-[9px] font-mono text-zinc-500 font-bold bg-white/[0.01] border border-white/[0.03] px-2 py-0.5 rounded">
+                        <span className="text-[9px] font-mono text-slate-500 dark:text-zinc-500 font-bold bg-slate-200/40 dark:bg-white/[0.01] border border-[var(--card-border)] px-2 py-0.5 rounded">
                           {idea.status === "Published" && idea.actualViews > 0 
                             ? `📈 ${(idea.actualViews/1000).toFixed(0)}K views`
                             : `🔮 ${idea.estimatedViews ? `${(idea.estimatedViews/1000).toFixed(0)}K` : "10K"} target`
@@ -262,11 +334,16 @@ export default function IdeaVaultView() {
                         </span>
                       </div>
                     </div>
-                  ))}
+                  );
+                  })}
 
                   {statusIdeas.length === 0 && (
-                    <div className="text-center py-8 border border-dashed border-[var(--card-border)]/50 rounded-xl text-[10px] text-zinc-600 dark:text-zinc-400 font-medium">
-                      Drag cards here
+                    <div className={`text-center py-8 border border-dashed rounded-xl text-[10px] font-medium transition-colors ${
+                      isDragTarget
+                        ? "border-[var(--primary-color)] text-[var(--primary-color)] bg-[color-mix(in_srgb,var(--primary-color)_8%,transparent)]"
+                        : "border-[var(--card-border)]/50 text-slate-500 dark:text-zinc-400"
+                    }`}>
+                      {isDragTarget ? `Drop into ${status}` : "Drag cards here"}
                     </div>
                   )}
                 </div>
@@ -279,7 +356,7 @@ export default function IdeaVaultView() {
         <div className="card rounded-2xl border border-[var(--card-border)] p-4 select-none">
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-white/[0.04] text-[9px] font-bold text-zinc-500 uppercase tracking-widest">
+              <tr className="border-b border-[var(--card-border)] text-[9px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-widest">
                 <th className="pb-3 pl-2">Title</th>
                 <th className="pb-3">Stage Status</th>
                 <th className="pb-3">Category</th>
@@ -288,7 +365,7 @@ export default function IdeaVaultView() {
                 <th className="pb-3 pr-2 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.01]">
+            <tbody className="divide-y divide-[var(--card-border)]">
               {ideas.map((idea) => (
                 <tr 
                   key={idea.id} 
@@ -296,30 +373,30 @@ export default function IdeaVaultView() {
                     setSelectedIdea(idea);
                     setInspectorTab("concept");
                   }}
-                  className={`hover:bg-white/[0.02] cursor-pointer group transition ${
-                    activeIdea?.id === idea.id ? "bg-indigo-500/[0.01]" : ""
+                  className={`hover:bg-slate-200/40 dark:hover:bg-white/[0.02] cursor-pointer group transition ${
+                    activeIdea?.id === idea.id ? "bg-indigo-500/[0.04]" : ""
                   }`}
                 >
                   <td className="py-3.5 pl-2">
                     <div className="flex items-center gap-2">
-                      {activeIdea?.id === idea.id && <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />}
-                      <span className="text-xs font-semibold text-zinc-200 group-hover:text-white truncate max-w-sm block">
+                      {activeIdea?.id === idea.id && <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />}
+                      <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white truncate max-w-sm block">
                         {idea.title}
                       </span>
                     </div>
                   </td>
                   <td className="py-3.5">
-                    <span className="text-[9px] uppercase font-mono font-bold px-2 py-0.5 rounded bg-white/[0.02] border border-white/[0.04] text-zinc-400">
+                    <span className="text-[9px] uppercase font-mono font-bold px-2 py-0.5 rounded bg-slate-200/60 dark:bg-white/[0.02] border border-[var(--card-border)] text-slate-600 dark:text-zinc-400">
                       {idea.status}
                     </span>
                   </td>
-                  <td className="py-3.5 text-xs text-zinc-400">{idea.category || "General"}</td>
+                  <td className="py-3.5 text-xs text-slate-600 dark:text-zinc-400">{idea.category || "General"}</td>
                   <td className="py-3.5 text-xs">
-                    <span className={idea.priority === "High" ? "text-rose-400" : idea.priority === "Medium" ? "text-amber-400" : "text-emerald-400 font-semibold"}>
+                    <span className={idea.priority === "High" ? "text-rose-500 dark:text-rose-400" : idea.priority === "Medium" ? "text-amber-500 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400 font-semibold"}>
                       {idea.priority}
                     </span>
                   </td>
-                  <td className="py-3.5 text-xs font-mono text-zinc-300">
+                  <td className="py-3.5 text-xs font-mono text-slate-700 dark:text-zinc-300">
                     {idea.status === "Published" && idea.actualViews > 0 
                       ? `${idea.actualViews.toLocaleString()} views (Actual)`
                       : `${idea.estimatedViews?.toLocaleString() || "10,000"} views (Target)`
@@ -358,7 +435,7 @@ export default function IdeaVaultView() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal flex h-[min(760px,calc(100dvh-3rem))] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12131b]/95 p-5 text-zinc-100 shadow-2xl shadow-black/60 sm:p-7"
+              className="glass-modal flex h-[min(760px,calc(100dvh-3rem))] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--card-border)] p-5 shadow-2xl shadow-black/60 sm:p-7"
             >
               {/* Header section with Active selector */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-[var(--card-border)] gap-4">
@@ -551,7 +628,7 @@ export default function IdeaVaultView() {
                   <div className="space-y-3 font-sans">
                     <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-300 font-bold border-b border-[var(--card-border)] pb-2">
                       <span className="flex items-center gap-1.5"><FileText className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-300" /> SCRIPT EDITOR SYNC</span>
-                      <span>{loadedScript ? `${loadedScript.content?.split(/\s+/).length || 0} words` : "No Draft Started"}</span>
+                      <span>{loadedScript ? `${loadedScript.content?.trim() ? loadedScript.content.trim().split(/\s+/).length : 0} words` : "No Draft Started"}</span>
                     </div>
 
                     {loadedScript ? (
@@ -818,7 +895,7 @@ export default function IdeaVaultView() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full max-w-xl rounded-2xl border border-white/10 bg-[#12131b]/95 p-6 text-zinc-100 shadow-2xl shadow-black/60"
+              className="glass-modal w-full max-w-xl rounded-2xl border border-[var(--card-border)] p-6 shadow-2xl shadow-black/60"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.04] dark:border-white/[0.08]">
                 <h3 className="text-sm font-bold text-white flex items-center gap-1.5">

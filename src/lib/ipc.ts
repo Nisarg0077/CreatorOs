@@ -80,6 +80,29 @@ export interface Settings {
   updatedAt: string;
 }
 
+export interface Competitor {
+  id: string;
+  channelName: string;
+  subscribers: string | null;
+  strengths: string | null;
+  weaknesses: string | null;
+  thumbnailStyle: string | null;
+  editingStyle: string | null;
+  hookStyle: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BackupData {
+  projects?: Project[];
+  ideas?: Idea[];
+  scripts?: Script[];
+  analytics?: AnalyticsRecord[];
+  settings?: Settings[];
+  competitors?: Competitor[];
+}
+
 const MOCK_PROJECTS: Project[] = [
   {
     id: "main-channel-workspace",
@@ -106,8 +129,16 @@ const MOCK_IDEAS: Idea[] = [
     links: JSON.stringify([{ title: "Electron Docs", url: "https://electronjs.org" }]),
     notes: "Must detail the IPC connection mechanism so viewers understand main vs renderer.",
     status: "Scripting",
-    recordingChecklist: JSON.stringify(["Setup screen recorder", "Clean desktop icons", "Test voice microphone level"]),
-    editingChecklist: JSON.stringify(["Add zooming code zooms", "Add smooth custom overlays", "Apply color preset"]),
+    recordingChecklist: JSON.stringify([
+      { id: "r1", label: "Setup screen recorder", checked: false },
+      { id: "r2", label: "Clean desktop icons", checked: false },
+      { id: "r3", label: "Test voice microphone level", checked: false },
+    ]),
+    editingChecklist: JSON.stringify([
+      { id: "e1", label: "Add zooming code zooms", checked: false },
+      { id: "e2", label: "Add smooth custom overlays", checked: false },
+      { id: "e3", label: "Apply color preset", checked: false },
+    ]),
     durationBadge: "14:20",
     progressPercent: 45,
     thumbnailStartColor: "#a855f7",
@@ -197,25 +228,54 @@ const MOCK_SETTINGS: Settings = {
   updatedAt: new Date().toISOString(),
 };
 
-const isElectron = typeof window !== "undefined" && "electron" in window;
+const MOCK_COMPETITORS: Competitor[] = [
+  {
+    id: "comp-1",
+    channelName: "DesignCode",
+    subscribers: "1.2M",
+    strengths: "Incredibly polished Framer motion animations, high production value overlays, very clear educational structure.",
+    weaknesses: "Infrequent uploads, sometimes pacing feels slow during raw coding sections.",
+    thumbnailStyle: "Vibrant neon purple mesh, clean 3D typography, subtle floating assets.",
+    editingStyle: "Pacing is fluid, zooming onto code snippets, smooth slide transition sheets.",
+    hookStyle: "Begins with a fully rendered beautiful final application demo to capture interest.",
+    notes: "Incorporate their B-roll style for code zoom-ins.",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: "comp-2",
+    channelName: "TechMinimalist",
+    subscribers: "450K",
+    strengths: "Minimalist ambient audio design, premium cinematic desk setups lighting B-rolls, concise storytelling.",
+    weaknesses: "Fewer details on code logic, focuses heavily on setup aesthetics.",
+    thumbnailStyle: "Sleek low-contrast photo of clean workspace, tiny subtle white sans-serif subtitle.",
+    editingStyle: "Slow panning camera, relaxing lo-fi background beats, high contrast white text overlays.",
+    hookStyle: "Starts with a silent 3-second coffee pour/room ambiance shot before talking.",
+    notes: "Hook structure is worth testing on vlog reviews.",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+];
+
+const isElectron = typeof window !== "undefined" && Boolean(window.electron);
 
 export const ipc = {
   projects: {
     list: async (): Promise<Project[]> => {
-      if (isElectron) return (window as any).electron.projects.list();
+      if (isElectron && window.electron) return window.electron.projects.list();
       return MOCK_PROJECTS;
     },
     create: async (project: Omit<Project, "createdAt" | "updatedAt">): Promise<void> => {
-      const fullProject = {
+      const fullProject: Project = {
         ...project,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      if (isElectron) return (window as any).electron.projects.create(fullProject);
-      MOCK_PROJECTS.unshift(fullProject as Project);
+      if (isElectron && window.electron) return window.electron.projects.create(fullProject);
+      MOCK_PROJECTS.unshift(fullProject);
     },
     delete: async (id: string): Promise<void> => {
-      if (isElectron) return (window as any).electron.projects.delete(id);
+      if (isElectron && window.electron) return window.electron.projects.delete(id);
       const index = MOCK_PROJECTS.findIndex(p => p.id === id);
       if (index !== -1) {
         MOCK_PROJECTS.splice(index, 1);
@@ -224,32 +284,32 @@ export const ipc = {
   },
   ideas: {
     list: async (projectId?: string): Promise<Idea[]> => {
-      if (isElectron) return (window as any).electron.ideas.list(projectId);
+      if (isElectron && window.electron) return window.electron.ideas.list(projectId);
       if (projectId) return MOCK_IDEAS.filter(i => i.projectId === projectId);
       return MOCK_IDEAS;
     },
     get: async (id: string): Promise<Idea | null> => {
-      if (isElectron) return (window as any).electron.ideas.get(id);
+      if (isElectron && window.electron) return window.electron.ideas.get(id);
       return MOCK_IDEAS.find(i => i.id === id) || null;
     },
     create: async (idea: Omit<Idea, "createdAt" | "updatedAt">): Promise<void> => {
-      const fullIdea = {
+      const fullIdea: Idea = {
         ...idea,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      if (isElectron) return (window as any).electron.ideas.create(fullIdea);
-      MOCK_IDEAS.unshift(fullIdea as Idea);
+      if (isElectron && window.electron) return window.electron.ideas.create(fullIdea);
+      MOCK_IDEAS.unshift(fullIdea);
     },
     update: async (id: string, idea: Partial<Idea>): Promise<void> => {
-      if (isElectron) return (window as any).electron.ideas.update(id, idea);
+      if (isElectron && window.electron) return window.electron.ideas.update(id, idea);
       const index = MOCK_IDEAS.findIndex(i => i.id === id);
       if (index !== -1) {
         MOCK_IDEAS[index] = { ...MOCK_IDEAS[index], ...idea, updatedAt: new Date().toISOString() };
       }
     },
     delete: async (id: string): Promise<void> => {
-      if (isElectron) return (window as any).electron.ideas.delete(id);
+      if (isElectron && window.electron) return window.electron.ideas.delete(id);
       const index = MOCK_IDEAS.findIndex(i => i.id === id);
       if (index !== -1) {
         MOCK_IDEAS.splice(index, 1);
@@ -258,16 +318,16 @@ export const ipc = {
   },
   scripts: {
     getByIdea: async (ideaId: string): Promise<Script | null> => {
-      if (isElectron) return (window as any).electron.scripts.getByIdea(ideaId);
+      if (isElectron && window.electron) return window.electron.scripts.getByIdea(ideaId);
       return MOCK_SCRIPTS.find(s => s.ideaId === ideaId) || null;
     },
     update: async (script: Omit<Script, "createdAt" | "updatedAt">): Promise<void> => {
-      const fullScript = {
+      const fullScript: Script = {
         ...script,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-      } as Script;
-      if (isElectron) return (window as any).electron.scripts.update(fullScript);
+      };
+      if (isElectron && window.electron) return window.electron.scripts.update(fullScript);
       const index = MOCK_SCRIPTS.findIndex(s => s.id === script.id);
       if (index !== -1) {
         MOCK_SCRIPTS[index] = fullScript;
@@ -278,12 +338,12 @@ export const ipc = {
   },
   analytics: {
     get: async (): Promise<AnalyticsRecord[]> => {
-      if (isElectron) return (window as any).electron.analytics.get();
+      if (isElectron && window.electron) return window.electron.analytics.get();
       return MOCK_ANALYTICS;
     },
     update: async (record: Omit<AnalyticsRecord, "id"> & { id?: string }): Promise<void> => {
-      const fullRecord = { ...record, id: record.id || "1" } as AnalyticsRecord;
-      if (isElectron) return (window as any).electron.analytics.update(fullRecord);
+      const fullRecord: AnalyticsRecord = { ...record, id: record.id || "1" };
+      if (isElectron && window.electron) return window.electron.analytics.update(fullRecord);
       const index = MOCK_ANALYTICS.findIndex(a => a.id === fullRecord.id);
       if (index !== -1) {
         MOCK_ANALYTICS[index] = fullRecord;
@@ -293,55 +353,85 @@ export const ipc = {
     }
   },
   settings: {
-    get: async (): Promise<Settings> => {
-      if (isElectron) return (window as any).electron.settings.get();
+    get: async (): Promise<Settings | null> => {
+      if (isElectron && window.electron) return window.electron.settings.get();
       return MOCK_SETTINGS;
     },
     update: async (records: Partial<Settings>): Promise<void> => {
-      if (isElectron) return (window as any).electron.settings.update(records);
+      if (isElectron && window.electron) return window.electron.settings.update(records);
       Object.assign(MOCK_SETTINGS, records, { updatedAt: new Date().toISOString() });
     }
   },
+  competitors: {
+    list: async (): Promise<Competitor[]> => {
+      if (isElectron && window.electron) return window.electron.competitors.list();
+      return MOCK_COMPETITORS;
+    },
+    create: async (competitor: Omit<Competitor, "createdAt" | "updatedAt">): Promise<void> => {
+      const now = new Date().toISOString();
+      const fullCompetitor: Competitor = {
+        ...competitor,
+        createdAt: now,
+        updatedAt: now,
+      };
+      if (isElectron && window.electron) return window.electron.competitors.create(fullCompetitor);
+      MOCK_COMPETITORS.unshift(fullCompetitor);
+    },
+    delete: async (id: string): Promise<void> => {
+      if (isElectron && window.electron) return window.electron.competitors.delete(id);
+      const index = MOCK_COMPETITORS.findIndex(c => c.id === id);
+      if (index !== -1) {
+        MOCK_COMPETITORS.splice(index, 1);
+      }
+    },
+  },
   ai: {
     chat: async (prompt: string): Promise<string> => {
-      if (isElectron) return (window as any).electron.ai.chat(prompt);
+      if (isElectron && window.electron) return window.electron.ai.chat(prompt);
       await new Promise(resolve => setTimeout(resolve, 800));
       return `[${MOCK_SETTINGS.aiProvider.toUpperCase()} / ${MOCK_SETTINGS.aiModel}] Received prompt: "${prompt}". Live AI completions are active inside the CreatorOS Electron app.`;
     },
     testConnection: async (config: { provider: string; endpoint: string; model: string; key: string }): Promise<{ success: boolean; message: string }> => {
-      if (isElectron) return (window as any).electron.ai.testConnection(config);
+      if (isElectron && window.electron) return window.electron.ai.testConnection(config);
       await new Promise(resolve => setTimeout(resolve, 800));
       return { success: true, message: `Connected successfully! Model '${config.model}' via ${config.provider} verified in preview mode.` };
     }
   },
   db: {
     path: async (): Promise<string> => {
-      if (isElectron) return (window as any).electron.db.path();
+      if (isElectron && window.electron) return window.electron.db.path();
       return "browser-localstorage.db";
     },
-    backup: async (): Promise<any> => {
-      if (isElectron) return (window as any).electron.db.backup();
+    backup: async (): Promise<BackupData> => {
+      if (isElectron && window.electron) return window.electron.db.backup();
       return {
+        projects: MOCK_PROJECTS,
         ideas: MOCK_IDEAS,
         scripts: MOCK_SCRIPTS,
         settings: [MOCK_SETTINGS],
-        analytics: MOCK_ANALYTICS
+        analytics: MOCK_ANALYTICS,
+        competitors: MOCK_COMPETITORS,
       };
     },
-    restore: async (data: any): Promise<{ success: boolean }> => {
-      if (isElectron) return (window as any).electron.db.restore(data);
+    restore: async (data: BackupData): Promise<{ success: boolean }> => {
+      if (isElectron && window.electron) return window.electron.db.restore(data);
       if (data.ideas) {
         MOCK_IDEAS.length = 0;
         MOCK_IDEAS.push(...data.ideas);
       }
+      if (data.competitors) {
+        MOCK_COMPETITORS.length = 0;
+        MOCK_COMPETITORS.push(...data.competitors);
+      }
       return { success: true };
     },
     clear: async (): Promise<{ success: boolean }> => {
-      if (isElectron) return (window as any).electron.db.clear();
+      if (isElectron && window.electron) return window.electron.db.clear();
       MOCK_IDEAS.length = 0;
+      MOCK_COMPETITORS.length = 0;
       return { success: true };
     }
   },
   isElectron: () => isElectron,
-  platform: isElectron ? (window as any).electron.platform : "web",
+  platform: isElectron && window.electron ? window.electron.platform : "web",
 };

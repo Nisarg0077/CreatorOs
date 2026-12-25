@@ -98,7 +98,9 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   createProject: async (name, description) => {
-    const id = Math.random().toString(36).substring(2, 11);
+    const id = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : Math.random().toString(36).substring(2, 11);
     await ipc.projects.create({
       id,
       name,
@@ -135,7 +137,9 @@ export const useStore = create<AppState>((set, get) => ({
       return;
     }
 
-    const id = Math.random().toString(36).substring(2, 11);
+    const id = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : Math.random().toString(36).substring(2, 11);
     const newIdea: Idea = {
       ...idea,
       id,

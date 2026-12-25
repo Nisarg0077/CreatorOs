@@ -86,3 +86,18 @@ export const settings = sqliteTable("settings", {
   brandFonts: text("brand_fonts"), // JSON array of fonts (used for credentials masks)
   updatedAt: text("updated_at").notNull(),
 });
+
+// Competitors table
+export const competitors = sqliteTable("competitors", {
+  id: text("id").primaryKey(),
+  channelName: text("channel_name").notNull(),
+  subscribers: text("subscribers"),
+  strengths: text("strengths"),
+  weaknesses: text("weaknesses"),
+  thumbnailStyle: text("thumbnail_style"),
+  editingStyle: text("editing_style"),
+  hookStyle: text("hook_style"),
+  notes: text("notes"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

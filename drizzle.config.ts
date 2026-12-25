@@ -1,7 +1,10 @@
-import type { Config } from "drizzle-kit";
+import { defineConfig } from "drizzle-kit";
 
-export default {
+export default defineConfig({
   schema: "./src/main/db/schema.ts",
   out: "./src/main/db/migrations",
-  connectionString: "file:sqlite.db",
-} satisfies Config;
+  dialect: "sqlite",
+  dbCredentials: {
+    url: "file:creatoros.db",
+  },
+});

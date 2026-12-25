@@ -1,10 +1,29 @@
-import { app, BrowserWindow, ipcMain, protocol } from "electron";
+import { app, BrowserWindow, ipcMain, protocol, shell } from "electron";
 import fs from "fs";
 import path from "path";
 import { initDatabase, getDb } from "./db/client";
 import * as schema from "./db/schema";
 import { eq, desc } from "drizzle-orm";
 import { executeAiChat, testAiConnection } from "./ai/service";
+import {
+  encryptSecret,
+  decryptSecret,
+  encryptBrandFonts,
+  decryptBrandFonts,
+} from "./security";
+import {
+  idSchema,
+  projectInsertSchema,
+  ideaInsertSchema,
+  ideaUpdateSchema,
+  scriptUpsertSchema,
+  analyticsUpsertSchema,
+  settingsUpdateSchema,
+  competitorInsertSchema,
+  aiPromptSchema,
+  aiTestConfigSchema,
+  backupDataSchema,
+} from "./validation";
 
 // Register custom privileged scheme before app ready so that styles, fonts, and scripts load
 protocol.registerSchemesAsPrivileged([
@@ -74,13 +93,43 @@ function createWindow() {
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    titleBarStyle: "hiddenInset", // Sleek macOS style window controls
+    ...(process.platform === "darwin" ? { titleBarStyle: "hiddenInset" as const } : {}),
     backgroundColor: "#020204", // Match Tailwind background
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
     },
+  });
+
+  // Open external links in the system browser instead of spawning Electron windows
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        shell.openExternal(url);
+      }
+    } catch {
+      // Ignore malformed URLs
+    }
+    return { action: "deny" };
+  });
+
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    const isAllowed =
+      url.startsWith("app://creator-os/") ||
+      (isDev && url.startsWith("http://localhost:3000"));
+    if (!isAllowed) {
+      event.preventDefault();
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          shell.openExternal(url);
+        }
+      } catch {
+        // Ignore malformed URLs
+      }
+    }
   });
 
   if (isDev) {
@@ -121,8 +170,13 @@ app.whenReady().then(async () => {
       }
 
       const cleanPath = decodedPath.startsWith("/") ? decodedPath.slice(1) : decodedPath;
-      const outDir = path.join(app.getAppPath(), "out");
-      let targetFile = path.join(outDir, cleanPath);
+      const outDir = path.resolve(app.getAppPath(), "out");
+      let targetFile = path.resolve(outDir, cleanPath);
+
+      // Prevent path traversal outside the exported out directory
+      if (targetFile !== outDir && !targetFile.startsWith(outDir + path.sep)) {
+        return new Response("Forbidden", { status: 403 });
+      }
 
       // Handle directories and extension fallbacks for Next.js routes
       if (!fs.existsSync(targetFile) || fs.statSync(targetFile).isDirectory()) {
@@ -141,12 +195,15 @@ app.whenReady().then(async () => {
 
       const data = await fs.promises.readFile(targetFile);
       const mimeType = getMimeType(targetFile);
+      const isHtml = targetFile.endsWith(".html");
 
       return new Response(data, {
         status: 200,
         headers: {
           "Content-Type": mimeType,
-          "Cache-Control": "public, max-age=31536000, immutable",
+          "Cache-Control": isHtml
+            ? "no-cache, no-store, must-revalidate"
+            : "public, max-age=31536000, immutable",
         },
       });
     } catch (err) {
@@ -196,8 +253,9 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle("projects:create", async (_, project: typeof schema.projects.$inferInsert) => {
+  ipcMain.handle("projects:create", async (_, rawProject: unknown) => {
     try {
+      const project = projectInsertSchema.parse(rawProject);
       const db = getDb();
       return await db.insert(schema.projects).values(project).run();
     } catch (error) {
@@ -206,8 +264,9 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle("projects:delete", async (_, id: string) => {
+  ipcMain.handle("projects:delete", async (_, rawId: unknown) => {
     try {
+      const id = idSchema.parse(rawId);
       const db = getDb();
       return await db.delete(schema.projects).where(eq(schema.projects.id, id)).run();
     } catch (error) {
@@ -217,10 +276,11 @@ function registerIpcHandlers() {
   });
 
   // Ideas Handlers
-  ipcMain.handle("ideas:list", async (_, projectId?: string) => {
+  ipcMain.handle("ideas:list", async (_, rawProjectId?: unknown) => {
     try {
       const db = getDb();
-      if (projectId) {
+      if (rawProjectId !== undefined && rawProjectId !== null && rawProjectId !== "") {
+        const projectId = idSchema.parse(rawProjectId);
         return await db.select().from(schema.ideas).where(eq(schema.ideas.projectId, projectId)).orderBy(desc(schema.ideas.updatedAt)).all();
       }
       return await db.select().from(schema.ideas).orderBy(desc(schema.ideas.updatedAt)).all();
@@ -230,19 +290,21 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle("ideas:get", async (_, id: string) => {
+  ipcMain.handle("ideas:get", async (_, rawId: unknown) => {
     try {
+      const id = idSchema.parse(rawId);
       const db = getDb();
       const results = await db.select().from(schema.ideas).where(eq(schema.ideas.id, id)).all();
       return results[0] || null;
     } catch (error) {
-      console.error(`[IPC] ideas:get error for id ${id}:`, error);
+      console.error(`[IPC] ideas:get error:`, error);
       throw error;
     }
   });
 
-  ipcMain.handle("ideas:create", async (_, idea: typeof schema.ideas.$inferInsert) => {
+  ipcMain.handle("ideas:create", async (_, rawIdea: unknown) => {
     try {
+      const idea = ideaInsertSchema.parse(rawIdea);
       const db = getDb();
       return await db.insert(schema.ideas).values(idea).run();
     } catch (error) {
@@ -251,40 +313,45 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle("ideas:update", async (_, id: string, idea: Partial<typeof schema.ideas.$inferInsert>) => {
+  ipcMain.handle("ideas:update", async (_, rawId: unknown, rawIdea: unknown) => {
     try {
+      const id = idSchema.parse(rawId);
+      const idea = ideaUpdateSchema.parse(rawIdea);
       const db = getDb();
       return await db.update(schema.ideas).set({ ...idea, updatedAt: new Date().toISOString() }).where(eq(schema.ideas.id, id)).run();
     } catch (error) {
-      console.error(`[IPC] ideas:update error for id ${id}:`, error);
+      console.error(`[IPC] ideas:update error:`, error);
       throw error;
     }
   });
 
-  ipcMain.handle("ideas:delete", async (_, id: string) => {
+  ipcMain.handle("ideas:delete", async (_, rawId: unknown) => {
     try {
+      const id = idSchema.parse(rawId);
       const db = getDb();
       return await db.delete(schema.ideas).where(eq(schema.ideas.id, id)).run();
     } catch (error) {
-      console.error(`[IPC] ideas:delete error for id ${id}:`, error);
+      console.error(`[IPC] ideas:delete error:`, error);
       throw error;
     }
   });
 
   // Scripts Handlers
-  ipcMain.handle("scripts:getByIdea", async (_, ideaId: string) => {
+  ipcMain.handle("scripts:getByIdea", async (_, rawIdeaId: unknown) => {
     try {
+      const ideaId = idSchema.parse(rawIdeaId);
       const db = getDb();
       const results = await db.select().from(schema.scripts).where(eq(schema.scripts.ideaId, ideaId)).all();
       return results[0] || null;
     } catch (error) {
-      console.error(`[IPC] scripts:getByIdea error for ideaId ${ideaId}:`, error);
+      console.error(`[IPC] scripts:getByIdea error:`, error);
       throw error;
     }
   });
 
-  ipcMain.handle("scripts:update", async (_, script: typeof schema.scripts.$inferInsert) => {
+  ipcMain.handle("scripts:update", async (_, rawScript: unknown) => {
     try {
+      const script = scriptUpsertSchema.parse(rawScript);
       const db = getDb();
       // Use helper checking if script exists to update it, otherwise insert it
       const results = await db.select({ id: schema.scripts.id }).from(schema.scripts).where(eq(schema.scripts.id, script.id)).all();
@@ -317,8 +384,9 @@ function registerIpcHandlers() {
     }
   });
 
-  ipcMain.handle("analytics:update", async (_, record: typeof schema.analytics.$inferInsert) => {
+  ipcMain.handle("analytics:update", async (_, rawRecord: unknown) => {
     try {
+      const record = analyticsUpsertSchema.parse(rawRecord);
       const db = getDb();
       return await db.insert(schema.analytics).values(record).onConflictDoUpdate({
         target: schema.analytics.id,
@@ -337,31 +405,78 @@ function registerIpcHandlers() {
     }
   });
 
-  // Settings Handlers
+  // Settings Handlers (secrets encrypted at rest with Electron safeStorage)
   ipcMain.handle("settings:get", async () => {
     try {
       const db = getDb();
       const results = await db.select().from(schema.settings).where(eq(schema.settings.id, "global")).all();
-      return results[0] || null;
+      const row = results[0];
+      if (!row) return null;
+      return {
+        ...row,
+        apiKey: decryptSecret(row.apiKey),
+        brandFonts: decryptBrandFonts(row.brandFonts),
+      };
     } catch (error) {
       console.error("[IPC] settings:get error:", error);
       throw error;
     }
   });
 
-  ipcMain.handle("settings:update", async (_, records: Partial<typeof schema.settings.$inferInsert>) => {
+  ipcMain.handle("settings:update", async (_, rawRecords: unknown) => {
     try {
+      const records = settingsUpdateSchema.parse(rawRecords);
       const db = getDb();
-      return await db.update(schema.settings).set({ ...records, updatedAt: new Date().toISOString() }).where(eq(schema.settings.id, "global")).run();
+      const sanitized: Partial<typeof schema.settings.$inferInsert> = {
+        ...records,
+        ...(records.apiKey !== undefined ? { apiKey: encryptSecret(records.apiKey) } : {}),
+        ...(records.brandFonts !== undefined ? { brandFonts: encryptBrandFonts(records.brandFonts) } : {}),
+        updatedAt: new Date().toISOString(),
+      };
+      return await db.update(schema.settings).set(sanitized).where(eq(schema.settings.id, "global")).run();
     } catch (error) {
       console.error("[IPC] settings:update error:", error);
       throw error;
     }
   });
 
-  // AI Chat Handler (tunnel to Ollama, OpenRouter, OpenCode, OpenAI, Gemini, Claude, etc.)
-  ipcMain.handle("ai:chat", async (_, prompt: string) => {
+  // Competitors Handlers
+  ipcMain.handle("competitors:list", async () => {
     try {
+      const db = getDb();
+      return await db.select().from(schema.competitors).orderBy(desc(schema.competitors.updatedAt)).all();
+    } catch (error) {
+      console.error("[IPC] competitors:list error:", error);
+      throw error;
+    }
+  });
+
+  ipcMain.handle("competitors:create", async (_, rawCompetitor: unknown) => {
+    try {
+      const competitor = competitorInsertSchema.parse(rawCompetitor);
+      const db = getDb();
+      return await db.insert(schema.competitors).values(competitor).run();
+    } catch (error) {
+      console.error("[IPC] competitors:create error:", error);
+      throw error;
+    }
+  });
+
+  ipcMain.handle("competitors:delete", async (_, rawId: unknown) => {
+    try {
+      const id = idSchema.parse(rawId);
+      const db = getDb();
+      return await db.delete(schema.competitors).where(eq(schema.competitors.id, id)).run();
+    } catch (error) {
+      console.error("[IPC] competitors:delete error:", error);
+      throw error;
+    }
+  });
+
+  // AI Chat Handler (tunnel to Ollama, OpenRouter, OpenCode, OpenAI, Gemini, Claude, etc.)
+  ipcMain.handle("ai:chat", async (_, rawPrompt: unknown) => {
+    try {
+      const prompt = aiPromptSchema.parse(rawPrompt);
       const db = getDb();
       const settingsList = await db.select().from(schema.settings).where(eq(schema.settings.id, "global")).all();
       const userSettings = settingsList[0];
@@ -369,7 +484,7 @@ function registerIpcHandlers() {
       const provider = userSettings?.aiProvider || "ollama";
       const model = userSettings?.aiModel || "llama3.2";
       const endpoint = userSettings?.apiEndpoint || "";
-      const apiKey = userSettings?.apiKey || "";
+      const apiKey = decryptSecret(userSettings?.apiKey) || "";
 
       return await executeAiChat({
         provider,
@@ -385,8 +500,9 @@ function registerIpcHandlers() {
   });
 
   // AI Test Connection Handler
-  ipcMain.handle("ai:test-connection", async (_, config: { provider: string; endpoint: string; model: string; key: string }) => {
+  ipcMain.handle("ai:test-connection", async (_, rawConfig: unknown) => {
     try {
+      const config = aiTestConfigSchema.parse(rawConfig);
       return await testAiConnection({
         provider: config.provider,
         endpoint: config.endpoint,
@@ -402,16 +518,24 @@ function registerIpcHandlers() {
   ipcMain.handle("db:backup", async () => {
     try {
       const db = getDb();
+      const projectsList = await db.select().from(schema.projects).all();
       const ideasList = await db.select().from(schema.ideas).all();
       const scriptsList = await db.select().from(schema.scripts).all();
       const settingsList = await db.select().from(schema.settings).all();
       const analyticsList = await db.select().from(schema.analytics).all();
+      const competitorsList = await db.select().from(schema.competitors).all();
 
       return {
+        projects: projectsList,
         ideas: ideasList,
         scripts: scriptsList,
-        settings: settingsList,
-        analytics: analyticsList
+        settings: settingsList.map((row) => ({
+          ...row,
+          apiKey: decryptSecret(row.apiKey),
+          brandFonts: decryptBrandFonts(row.brandFonts),
+        })),
+        analytics: analyticsList,
+        competitors: competitorsList,
       };
     } catch (error) {
       console.error("[Database Backup] Failed to backup database:", error);
@@ -420,52 +544,87 @@ function registerIpcHandlers() {
   });
 
   // Database Restore Handler
-  ipcMain.handle("db:restore", async (_, backupData: any) => {
+  ipcMain.handle("db:restore", async (_, rawBackupData: unknown) => {
+    const backupData = backupDataSchema.parse(rawBackupData);
+
     try {
       const db = getDb();
-      
-      // Truncate tables first
-      await db.delete(schema.ideas).run();
-      await db.delete(schema.scripts).run();
-      await db.delete(schema.analytics).run();
-      await db.delete(schema.settings).run();
+      const now = new Date().toISOString();
 
-      // Restore ideas
-      if (backupData.ideas?.length > 0) {
-        for (const idea of backupData.ideas) {
-          await db.insert(schema.ideas).values(idea).run();
-        }
-      }
+      await db.transaction(async (tx) => {
+        // Delete child tables before parent tables to respect foreign keys
+        await tx.delete(schema.scripts).run();
+        await tx.delete(schema.ideas).run();
+        await tx.delete(schema.projects).run();
+        await tx.delete(schema.analytics).run();
+        await tx.delete(schema.competitors).run();
+        await tx.delete(schema.settings).run();
 
-      // Restore scripts
-      if (backupData.scripts?.length > 0) {
-        for (const script of backupData.scripts) {
-          await db.insert(schema.scripts).values(script).run();
+        // Restore projects (or seed default project if backup predates projects table)
+        if (backupData.projects && backupData.projects.length > 0) {
+          for (const project of backupData.projects) {
+            await tx.insert(schema.projects).values(project).run();
+          }
+        } else {
+          await tx.insert(schema.projects).values({
+            id: "main-channel-workspace",
+            name: "Main Channel Workspace",
+            description: "Default workspace channel content project.",
+            createdAt: now,
+            updatedAt: now,
+          }).run();
         }
-      }
 
-      // Restore analytics
-      if (backupData.analytics?.length > 0) {
-        for (const analytic of backupData.analytics) {
-          await db.insert(schema.analytics).values(analytic).run();
+        // Restore ideas
+        if (backupData.ideas && backupData.ideas.length > 0) {
+          for (const idea of backupData.ideas) {
+            await tx.insert(schema.ideas).values({
+              ...idea,
+              projectId: idea.projectId || "main-channel-workspace",
+            }).run();
+          }
         }
-      }
 
-      // Restore settings
-      if (backupData.settings?.length > 0) {
-        for (const setting of backupData.settings) {
-          await db.insert(schema.settings).values(setting).run();
+        // Restore scripts
+        if (backupData.scripts && backupData.scripts.length > 0) {
+          for (const script of backupData.scripts) {
+            await tx.insert(schema.scripts).values(script).run();
+          }
         }
-      } else {
-        // Fallback seed
-        await db.insert(schema.settings).values({
-          id: "global",
-          theme: "dark",
-          aiProvider: "ollama",
-          aiModel: "llama3.2",
-          updatedAt: new Date().toISOString(),
-        }).run();
-      }
+
+        // Restore analytics
+        if (backupData.analytics && backupData.analytics.length > 0) {
+          for (const analytic of backupData.analytics) {
+            await tx.insert(schema.analytics).values(analytic).run();
+          }
+        }
+
+        // Restore competitors
+        if (backupData.competitors && backupData.competitors.length > 0) {
+          for (const competitor of backupData.competitors) {
+            await tx.insert(schema.competitors).values(competitor).run();
+          }
+        }
+
+        // Restore settings (re-encrypting secrets with safeStorage)
+        if (backupData.settings && backupData.settings.length > 0) {
+          for (const setting of backupData.settings) {
+            await tx.insert(schema.settings).values({
+              ...setting,
+              apiKey: encryptSecret(setting.apiKey),
+              brandFonts: encryptBrandFonts(setting.brandFonts),
+            }).run();
+          }
+        } else {
+          await tx.insert(schema.settings).values({
+            id: "global",
+            theme: "dark",
+            aiProvider: "ollama",
+            aiModel: "llama3.2",
+            updatedAt: now,
+          }).run();
+        }
+      });
 
       return { success: true };
     } catch (error) {
@@ -478,20 +637,33 @@ function registerIpcHandlers() {
   ipcMain.handle("db:clear", async () => {
     try {
       const db = getDb();
-      
-      await db.delete(schema.ideas).run();
-      await db.delete(schema.scripts).run();
-      await db.delete(schema.analytics).run();
-      await db.delete(schema.settings).run();
+      const now = new Date().toISOString();
 
-      // Seed settings default
-      await db.insert(schema.settings).values({
-        id: "global",
-        theme: "dark",
-        aiProvider: "ollama",
-        aiModel: "llama3.2",
-        updatedAt: new Date().toISOString(),
-      }).run();
+      await db.transaction(async (tx) => {
+        await tx.delete(schema.scripts).run();
+        await tx.delete(schema.ideas).run();
+        await tx.delete(schema.projects).run();
+        await tx.delete(schema.analytics).run();
+        await tx.delete(schema.competitors).run();
+        await tx.delete(schema.settings).run();
+
+        // Seed default settings and project so the app stays usable immediately
+        await tx.insert(schema.settings).values({
+          id: "global",
+          theme: "dark",
+          aiProvider: "ollama",
+          aiModel: "llama3.2",
+          updatedAt: now,
+        }).run();
+
+        await tx.insert(schema.projects).values({
+          id: "main-channel-workspace",
+          name: "Main Channel Workspace",
+          description: "Default workspace channel content project.",
+          createdAt: now,
+          updatedAt: now,
+        }).run();
+      });
 
       return { success: true };
     } catch (error) {

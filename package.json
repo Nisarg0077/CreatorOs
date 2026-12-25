@@ -11,8 +11,9 @@
     "build:main": "tsup",
     "build": "npm run build:renderer && npm run build:main",
     "package": "npm run build && electron-builder",
-    "db:generate": "drizzle-kit generate:sqlite",
-    "db:push": "drizzle-kit push:sqlite"
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
@@ -23,8 +24,8 @@
     "framer-motion": "^11.0.24",
     "lucide-react": "^0.363.0",
     "next": "^16.5.3",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-hook-form": "^7.51.2",
     "tailwind-merge": "^2.2.2",
     "zod": "^3.22.4",
@@ -33,11 +34,10 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20.11.30",
-    "@types/react": "^18.2.73",
-    "@types/react-dom": "^18.2.22",
-    "autoprefixer": "^10.4.19",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "concurrently": "^8.2.2",
-    "drizzle-kit": "^0.18.1",
+    "drizzle-kit": "^0.30.0",
     "electron": "^44.7.2",
     "electron-builder": "^26.5.0",
     "postcss": "^8.4.38",

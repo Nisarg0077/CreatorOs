@@ -27,3 +27,6 @@ yarn-error.log*
 # Local env files
 .env
 .env*.local
+
+# Local analysis report
+ANALYSIS_REPORT.md

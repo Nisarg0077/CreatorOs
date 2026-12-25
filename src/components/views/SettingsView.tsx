@@ -41,13 +41,6 @@ import {
 
 type TabId = "ai" | "youtube" | "database" | "appearance";
 
-interface PresetPalette {
-  id: string;
-  name: string;
-  primary: string;
-  secondary: string;
-}
-
 export default function SettingsView() {
   const { settings, updateSettings, loadAll } = useStore();
 
@@ -105,10 +98,12 @@ export default function SettingsView() {
   // Load database values into local forms
   useEffect(() => {
     if (settings) {
+      const provider = settings.aiProvider || "ollama";
+      const providerConfig = getProviderConfig(provider);
       setTheme(settings.theme || "dark");
-      setAiProvider(settings.aiProvider || "ollama");
-      setAiModel(settings.aiModel || "llama3.2");
-      setApiEndpoint(settings.apiEndpoint || "http://127.0.0.1:11434");
+      setAiProvider(provider);
+      setAiModel(settings.aiModel || providerConfig.defaultModel);
+      setApiEndpoint(settings.apiEndpoint || providerConfig.defaultEndpoint);
       setApiKey(settings.apiKey || "");
       setDefaultDescription(settings.defaultDescription || "");
 
@@ -306,6 +301,7 @@ export default function SettingsView() {
       }
     };
     fileReader.readAsText(files[0]);
+    e.target.value = "";
   };
 
   const handleClearDatabase = async () => {
@@ -432,7 +428,7 @@ export default function SettingsView() {
                   <div className="grid grid-cols-2 gap-4">
                     <AppleSelect
                       value={aiProvider}
-                      onValueChange={setAiProvider}
+                      onValueChange={handleProviderSelect}
                       options={AI_PROVIDERS.map(p => ({ label: p.name, value: p.id }))}
                     />
                     <AppleInput
@@ -538,15 +534,6 @@ export default function SettingsView() {
                       </div>
                     )}
                   </div>
-                  <AppleCard variant="glass" className="p-3 rounded-xl border border-white/[0.04]">
-                    <AppleButton
-                      type="button"
-                      onClick={handleTestConnection}
-                      disabled={aiTestStatus === "testing"}
-                    >
-                      {aiTestStatus === "testing" ? <RefreshCw className="h-3 w-3 animate-spin" /> : "Test AI Connection"}
-                    </AppleButton>
-                  </AppleCard>
                 </div>
               )}
 
@@ -904,7 +891,7 @@ export default function SettingsView() {
 
                   <div className="p-3 bg-white/[0.01] border border-white/[0.02] rounded-xl text-[10px] text-zinc-500 flex gap-2">
                     <HelpCircle className="h-4 w-4 text-zinc-500 shrink-0" />
-                    <p>Appearance settings update CSS custom properties globally. Scaling applies immediately upon clicking **Save Settings**.</p>
+                    <p>Appearance settings update CSS custom properties globally. Scaling applies immediately upon clicking <strong>Save Settings</strong>.</p>
                   </div>
                 </div>
               )}

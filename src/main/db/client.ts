@@ -23,6 +23,7 @@ export async function initDatabase() {
   clientConnection = createClient({
     url: `file:${dbPath}`,
   });
+  await clientConnection.execute("PRAGMA foreign_keys = ON;");
   dbInstance = drizzle(clientConnection, { schema });
 
   // Run migrations
@@ -46,8 +47,13 @@ export async function initDatabase() {
 
     const migrationFiles = [
       { hash: "0000_loving_black_panther", filename: "0000_loving_black_panther.sql" },
-      { hash: "0001_uneven_grim_reaper", filename: "0001_uneven_grim_reaper.sql" }
+      { hash: "0001_uneven_grim_reaper", filename: "0001_uneven_grim_reaper.sql" },
+      { hash: "0002_add_competitors", filename: "0002_add_competitors.sql" }
     ];
+
+    if (!fs.existsSync(migrationsFolder)) {
+      throw new Error(`Migrations folder not found at: ${migrationsFolder}`);
+    }
 
     for (const m of migrationFiles) {
       if (appliedHashes.has(m.hash)) {
@@ -56,6 +62,9 @@ export async function initDatabase() {
 
       console.log(`[Database] Custom migration applying: ${m.filename}`);
       const filePath = path.join(migrationsFolder, m.filename);
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`Migration file not found at: ${filePath}`);
+      }
       const sqlContent = fs.readFileSync(filePath, "utf-8");
       const statements = sqlContent.split("--> statement-breakpoint");
 
@@ -79,15 +88,21 @@ export async function initDatabase() {
     await runManualMigrations();
     console.log("[Database] Migrations applied successfully.");
   } catch (error) {
-    console.error("[Database] Migration application error, rebuilding schema...", error);
+    console.error("[Database] Migration application error:", error);
+    // Only attempt self-healing rebuild if migrations actually exist on disk
+    if (!fs.existsSync(migrationsFolder)) {
+      throw error;
+    }
     try {
-      // Self-healing: Force drop and rebuild on schema mismatch to avoid boot freezes
+      await clientConnection!.execute("PRAGMA foreign_keys = OFF;");
       await clientConnection!.execute("DROP TABLE IF EXISTS __drizzle_migrations;");
+      await clientConnection!.execute("DROP TABLE IF EXISTS competitors;");
       await clientConnection!.execute("DROP TABLE IF EXISTS scripts;");
       await clientConnection!.execute("DROP TABLE IF EXISTS ideas;");
       await clientConnection!.execute("DROP TABLE IF EXISTS projects;");
       await clientConnection!.execute("DROP TABLE IF EXISTS analytics;");
       await clientConnection!.execute("DROP TABLE IF EXISTS settings;");
+      await clientConnection!.execute("PRAGMA foreign_keys = ON;");
       console.log("[Database] Outdated schema tables dropped successfully.");
       
       // Re-run migration
@@ -95,6 +110,7 @@ export async function initDatabase() {
       console.log("[Database] Migrations completed after fresh build.");
     } catch (rebuildError) {
       console.error("[Database] Failed to rebuild database schema:", rebuildError);
+      throw rebuildError;
     }
   }
 
@@ -140,7 +156,10 @@ export async function initDatabase() {
 
       // For backwards compatibility: update old ideas to refer to this default project
       try {
-        await clientConnection.execute(`UPDATE ideas SET project_id = '${defaultProjectId}' WHERE project_id IS NULL;`);
+        await clientConnection.execute({
+          sql: "UPDATE ideas SET project_id = ? WHERE project_id IS NULL;",
+          args: [defaultProjectId],
+        });
         console.log("[Database] Backwards compatibility: linked orphan ideas to default project.");
       } catch (e) {
         // Ignored if ideas table didn't exist yet

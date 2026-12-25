@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useStore } from "../../hooks/useStore";
 import { 
   Clapperboard, 
@@ -61,25 +61,35 @@ export default function MetadataStudioView() {
   const [thumbText, setThumbText] = useState("");
   const [durationText, setDurationText] = useState("");
   const [progressPercent, setProgressPercent] = useState(75);
+  const loadedIdeaIdRef = useRef<string | null>(null);
+  const isDirtyRef = useRef(false);
 
   // Synchronize local preview states when activeIdea context changes
   useEffect(() => {
     if (activeIdea) {
+      isDirtyRef.current = false;
       setVideoTitle(activeIdea.title);
       setThumbGradientStart(activeIdea.thumbnailStartColor || "#8b5cf6");
       setThumbGradientEnd(activeIdea.thumbnailEndColor || "#3b82f6");
       setThumbText(activeIdea.thumbnailText || "LOCAL AI");
       setDurationText(activeIdea.durationBadge || "10:15");
       setProgressPercent(activeIdea.progressPercent || 0);
+      loadedIdeaIdRef.current = activeIdea.id;
+    } else {
+      loadedIdeaIdRef.current = null;
+      isDirtyRef.current = false;
     }
   }, [activeIdea?.id]);
 
-  // Debounced save for preview metadata
+  // Debounced save for preview metadata (only when user actually edited the active idea)
   useEffect(() => {
     if (!activeIdea || !videoTitle) return;
+    if (loadedIdeaIdRef.current !== activeIdea.id) return;
+    if (!isDirtyRef.current) return;
 
+    const targetId = activeIdea.id;
     const timer = setTimeout(async () => {
-      await updateIdea(activeIdea.id, {
+      await updateIdea(targetId, {
         title: videoTitle,
         thumbnailStartColor: thumbGradientStart,
         thumbnailEndColor: thumbGradientEnd,
@@ -87,6 +97,7 @@ export default function MetadataStudioView() {
         durationBadge: durationText,
         progressPercent: progressPercent
       });
+      isDirtyRef.current = false;
     }, 1000);
 
     return () => clearTimeout(timer);
@@ -147,27 +158,37 @@ export default function MetadataStudioView() {
     { id: "e5", label: "Auto captions formatted into readable 2-word segments", checked: false }
   ];
 
-  const recordingChecklist = React.useMemo(() => {
-    if (!activeIdea?.recordingChecklist) return defaultRecordingChecklist;
+  const normalizeChecklist = (raw: string | null | undefined, fallback: { id: string; label: string; checked: boolean }[]) => {
+    if (!raw) return fallback;
     try {
-      const parsed = JSON.parse(activeIdea.recordingChecklist);
-      if (Array.isArray(parsed)) return parsed as { id: string; label: string; checked: boolean }[];
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map((item, idx) => {
+          if (typeof item === "string") {
+            return { id: `legacy-${idx}`, label: item, checked: false };
+          }
+          return {
+            id: String(item?.id ?? `item-${idx}`),
+            label: String(item?.label ?? ""),
+            checked: Boolean(item?.checked),
+          };
+        });
+      }
     } catch {
       // Fallback
     }
-    return defaultRecordingChecklist;
-  }, [activeIdea?.recordingChecklist]);
+    return fallback;
+  };
 
-  const editingChecklist = React.useMemo(() => {
-    if (!activeIdea?.editingChecklist) return defaultEditingChecklist;
-    try {
-      const parsed = JSON.parse(activeIdea.editingChecklist);
-      if (Array.isArray(parsed)) return parsed as { id: string; label: string; checked: boolean }[];
-    } catch {
-      // Fallback
-    }
-    return defaultEditingChecklist;
-  }, [activeIdea?.editingChecklist]);
+  const recordingChecklist = React.useMemo(
+    () => normalizeChecklist(activeIdea?.recordingChecklist, defaultRecordingChecklist),
+    [activeIdea?.recordingChecklist]
+  );
+
+  const editingChecklist = React.useMemo(
+    () => normalizeChecklist(activeIdea?.editingChecklist, defaultEditingChecklist),
+    [activeIdea?.editingChecklist]
+  );
 
   const toggleRecordingCheck = async (id: string) => {
     if (!activeIdea) return;
@@ -193,10 +214,17 @@ export default function MetadataStudioView() {
       }
       
       let videoId = "";
-      if (competitorUrl.includes("v=")) {
-        videoId = competitorUrl.split("v=")[1]?.split("&")[0];
-      } else if (competitorUrl.includes("youtu.be/")) {
-        videoId = competitorUrl.split("youtu.be/")[1]?.split("?")[0];
+      try {
+        const parsedUrl = new URL(competitorUrl.trim());
+        if (parsedUrl.hostname.includes("youtu.be")) {
+          videoId = parsedUrl.pathname.slice(1).split("/")[0] || "";
+        } else if (parsedUrl.searchParams.has("v")) {
+          videoId = parsedUrl.searchParams.get("v") || "";
+        } else if (parsedUrl.pathname.startsWith("/shorts/") || parsedUrl.pathname.startsWith("/live/")) {
+          videoId = parsedUrl.pathname.split("/")[2] || "";
+        }
+      } catch {
+        videoId = "";
       }
       
       if (!videoId) {
@@ -308,20 +336,20 @@ export default function MetadataStudioView() {
         <div className="p-4 rounded-full bg-[color-mix(in_srgb,var(--card-bg)_80%,transparent)] border border-[var(--card-border)] text-zinc-500 mb-4 animate-pulse">
           <Clapperboard className="h-10 w-10 text-indigo-400" />
         </div>
-        <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
-        <p className="text-xs text-zinc-500 max-w-sm mt-2 leading-relaxed">
+        <h2 className="text-sm font-bold text-slate-800 dark:text-zinc-300 uppercase tracking-widest">No Active Video Scope</h2>
+        <p className="text-xs text-slate-600 dark:text-zinc-500 max-w-sm mt-2 leading-relaxed">
           Checklists and mock thumbnail simulation parameters are tied contextually to individual videos. Select a video from the active project list below to configure metadata packaging:
         </p>
 
         <div className="mt-6 w-full max-w-md space-y-2">
           {ideas.length === 0 ? (
-            <p className="text-[10px] text-zinc-600 font-mono">Create an idea in the Idea Vault to start packaging.</p>
+            <p className="text-[10px] text-slate-500 dark:text-zinc-600 font-mono">Create an idea in the Idea Vault to start packaging.</p>
           ) : (
             ideas.slice(0, 4).map((idea) => (
               <button
                 key={idea.id}
                 onClick={() => setActiveIdea(idea)}
-                className="w-full flex items-center justify-between p-3.5 bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--primary-color)]/30 rounded-xl text-left text-xs font-semibold text-zinc-300 hover:text-white transition group"
+                className="w-full flex items-center justify-between p-3.5 bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--primary-color)]/30 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition group"
               >
                 <span className="truncate pr-2">🎬 {idea.title}</span>
                 <span className="text-[9px] uppercase font-mono text-indigo-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
@@ -341,15 +369,15 @@ export default function MetadataStudioView() {
       <div className="flex items-center justify-between select-none">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              <Clapperboard className="h-5 w-5 text-indigo-400" />
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <Clapperboard className="h-5 w-5 text-indigo-500 dark:text-indigo-400" />
               <span>Metadata & Packaging Studio</span>
             </h1>
-            <span className="text-[9px] uppercase font-bold text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">
+            <span className="text-[9px] uppercase font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">
               Scope: {activeIdea.title}
             </span>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">Audit SEO keywords, simulate YouTube feed CTR previews, generate AI timestamps, and coordinate checklists.</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">Audit SEO keywords, simulate YouTube feed CTR previews, generate AI timestamps, and coordinate checklists.</p>
         </div>
 
         {/* Sub-tabs Switcher */}
@@ -399,16 +427,19 @@ export default function MetadataStudioView() {
             >
               {/* Left Config Panel */}
               <div className="lg:col-span-1 card rounded-2xl p-5 space-y-4 border border-[var(--card-border)]">
-                <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono border-b border-[var(--card-border)] pb-2">Feed Configurator</h3>
+                <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-widest font-mono border-b border-[var(--card-border)] pb-2">Feed Configurator</h3>
                 
                 <div className="space-y-3">
                   <div className="space-y-1">
-                    <label className="text-[9px] uppercase font-bold text-zinc-500">Video Title Length</label>
+                    <label className="text-[9px] uppercase font-bold text-slate-500 dark:text-zinc-500">Video Title Length</label>
                     <input 
                       type="text" 
                       value={videoTitle}
-                      onChange={e => setVideoTitle(e.target.value)}
-                      className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
+                      onChange={e => {
+                        isDirtyRef.current = true;
+                        setVideoTitle(e.target.value);
+                      }}
+                      className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-zinc-200"
                     />
                     <div className="flex justify-between text-[8px] font-mono text-zinc-500 font-bold">
                       <span className={videoTitle.length > 60 ? "text-amber-400" : "text-zinc-500"}>
@@ -445,7 +476,10 @@ export default function MetadataStudioView() {
                       <input 
                         type="text" 
                         value={thumbGradientStart}
-                        onChange={e => setThumbGradientStart(e.target.value)}
+                        onChange={e => {
+                          isDirtyRef.current = true;
+                          setThumbGradientStart(e.target.value);
+                        }}
                         className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs font-mono"
                       />
                     </div>
@@ -454,7 +488,10 @@ export default function MetadataStudioView() {
                       <input 
                         type="text" 
                         value={thumbGradientEnd}
-                        onChange={e => setThumbGradientEnd(e.target.value)}
+                        onChange={e => {
+                          isDirtyRef.current = true;
+                          setThumbGradientEnd(e.target.value);
+                        }}
                         className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs font-mono"
                       />
                     </div>
@@ -465,7 +502,10 @@ export default function MetadataStudioView() {
                     <input 
                       type="text" 
                       value={thumbText}
-                      onChange={e => setThumbText(e.target.value)}
+                      onChange={e => {
+                        isDirtyRef.current = true;
+                        setThumbText(e.target.value);
+                      }}
                       placeholder="e.g. ELECTRON"
                       className="w-full bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl px-3 py-1.5 text-xs text-zinc-200"
                     />
@@ -493,7 +533,10 @@ export default function MetadataStudioView() {
                           min="0"
                           max="100"
                           value={progressPercent}
-                          onChange={e => setProgressPercent(parseInt(e.target.value))}
+                          onChange={e => {
+                            isDirtyRef.current = true;
+                            setProgressPercent(parseInt(e.target.value));
+                          }}
                           className="flex-1 accent-indigo-500"
                         />
                         <span className="text-[9px] font-mono font-bold text-zinc-400">{progressPercent}%</span>
@@ -514,7 +557,10 @@ export default function MetadataStudioView() {
                       <input 
                         type="text" 
                         value={durationText}
-                        onChange={e => setDurationText(e.target.value)}
+                        onChange={e => {
+                          isDirtyRef.current = true;
+                          setDurationText(e.target.value);
+                        }}
                         className="w-20 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-lg px-2 py-1 text-[10px] font-mono text-zinc-300"
                       />
                     )}
@@ -570,17 +616,17 @@ export default function MetadataStudioView() {
 
                     {/* Metadata text details */}
                     <div className="space-y-1.5">
-                      <h3 className="text-sm font-bold text-zinc-100 leading-snug line-clamp-2 max-w-md">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2 max-w-md">
                         {videoTitle || "Untitled Concept"}
                       </h3>
-                      <div className="text-[10px] text-zinc-400 font-medium">
+                      <div className="text-[10px] text-slate-600 dark:text-zinc-400 font-medium">
                         <span>{channelName}</span>
                         <span className="mx-1.5">•</span>
                         <span>{viewsCount}</span>
                         <span className="mx-1.5">•</span>
                         <span>{uploadTime}</span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 line-clamp-2 leading-relaxed max-w-sm">
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-500 line-clamp-2 leading-relaxed max-w-sm">
                         {activeIdea.description || "Simulating video explanation details logged from ideas vault."}
                       </p>
                     </div>
@@ -624,10 +670,10 @@ export default function MetadataStudioView() {
                     </div>
 
                     <div className="space-y-1">
-                      <h3 className="text-xs font-bold text-zinc-200 leading-tight line-clamp-2">
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-200 leading-tight line-clamp-2">
                         {videoTitle}
                       </h3>
-                      <div className="text-[9px] text-zinc-400 font-medium">
+                      <div className="text-[9px] text-slate-600 dark:text-zinc-400 font-medium">
                         <div>{channelName}</div>
                         <div className="flex gap-1 items-center mt-0.5">
                           <span>{viewsCount}</span>
@@ -893,26 +939,25 @@ export default function MetadataStudioView() {
               <div className="card rounded-2xl p-5 border border-[var(--card-border)] space-y-4">
                 <div className="flex items-center gap-1.5 pb-2 border-b border-[var(--card-border)]">
                   <Volume2 className="h-4.5 w-4.5 text-indigo-400" />
-                  <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono">Pre-Shoot / Recording Checklist</h3>
+                  <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-widest font-mono">Pre-Shoot / Recording Checklist</h3>
                 </div>
 
                 <div className="space-y-3.5">
                   {recordingChecklist.map((item) => (
-                    <div 
+                    <label
                       key={item.id}
-                      onClick={() => toggleRecordingCheck(item.id)}
                       className="flex items-start gap-3 cursor-pointer select-none"
                     >
                       <input 
                         type="checkbox"
                         checked={item.checked}
-                        readOnly
+                        onChange={() => toggleRecordingCheck(item.id)}
                         className="mt-0.5 accent-indigo-500 rounded bg-[var(--card-bg)] border border-[var(--card-border)] h-3.5 w-3.5"
                       />
-                      <span className={`text-xs ${item.checked ? "text-zinc-500 line-through" : "text-zinc-300 font-medium"}`}>
+                      <span className={`text-xs ${item.checked ? "text-slate-400 dark:text-zinc-500 line-through" : "text-slate-800 dark:text-zinc-300 font-medium"}`}>
                         {item.label}
                       </span>
-                    </div>
+                    </label>
                   ))}
                 </div>
               </div>
@@ -920,27 +965,26 @@ export default function MetadataStudioView() {
               {/* Editing checklist */}
               <div className="card rounded-2xl p-5 border border-[var(--card-border)] space-y-4">
                 <div className="flex items-center gap-1.5 pb-2 border-b border-[var(--card-border)]">
-                  <Video className="h-4.5 w-4.5 text-emerald-400" />
-                  <h3 className="text-xs font-bold text-zinc-200 uppercase tracking-widest font-mono">Post-Shoot / Editing Checklist</h3>
+                  <Video className="h-4.5 w-4.5 text-emerald-500 dark:text-emerald-400" />
+                  <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-widest font-mono">Post-Shoot / Editing Checklist</h3>
                 </div>
 
                 <div className="space-y-3.5">
                   {editingChecklist.map((item) => (
-                    <div 
+                    <label
                       key={item.id}
-                      onClick={() => toggleEditingCheck(item.id)}
                       className="flex items-start gap-3 cursor-pointer select-none"
                     >
                       <input 
                         type="checkbox"
                         checked={item.checked}
-                        readOnly
+                        onChange={() => toggleEditingCheck(item.id)}
                         className="mt-0.5 accent-indigo-500 rounded bg-[var(--card-bg)] border border-[var(--card-border)] h-3.5 w-3.5"
                       />
-                      <span className={`text-xs ${item.checked ? "text-zinc-500 line-through" : "text-zinc-300 font-medium"}`}>
+                      <span className={`text-xs ${item.checked ? "text-slate-400 dark:text-zinc-500 line-through" : "text-slate-800 dark:text-zinc-300 font-medium"}`}>
                         {item.label}
                       </span>
-                    </div>
+                    </label>
                   ))}
                 </div>
               </div>

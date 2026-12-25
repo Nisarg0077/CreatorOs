@@ -40,6 +40,7 @@ export async function executeAiChat(params: AiChatParams): Promise<string> {
       const response = await fetch(`${endpoint.replace(/\/+$/, "")}/api/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(60000),
         body: JSON.stringify({
           model: model || config.defaultModel,
           prompt,
@@ -66,11 +67,15 @@ export async function executeAiChat(params: AiChatParams): Promise<string> {
     }
     const geminiBase = endpoint.replace(/\/+$/, "");
     const targetModel = model || config.defaultModel;
-    const url = `${geminiBase}/v1beta/models/${targetModel}:generateContent?key=${apiKey}`;
+    const url = `${geminiBase}/v1beta/models/${targetModel}:generateContent`;
 
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      signal: AbortSignal.timeout(60000),
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: "You are an expert AI YouTube creator assistant for CreatorOS. Produce high-quality, practical, creative scripts, ideas, titles, and tags tailored for YouTube success." }]
@@ -105,6 +110,7 @@ export async function executeAiChat(params: AiChatParams): Promise<string> {
         "x-api-key": apiKey,
         "anthropic-version": "2023-06-01"
       },
+      signal: AbortSignal.timeout(60000),
       body: JSON.stringify({
         model: model || config.defaultModel,
         max_tokens: 4096,
@@ -144,6 +150,7 @@ export async function executeAiChat(params: AiChatParams): Promise<string> {
   const response = await fetch(url, {
     method: "POST",
     headers,
+    signal: AbortSignal.timeout(60000),
     body: JSON.stringify({
       model: model || config.defaultModel,
       messages: [
@@ -185,16 +192,22 @@ export async function testAiConnection(params: AiTestParams): Promise<{ success:
   try {
     // 1. Ollama
     if (provider === "ollama") {
-      const response = await fetch(`${endpoint.replace(/\/+$/, "")}/api/tags`);
+      const response = await fetch(`${endpoint.replace(/\/+$/, "")}/api/tags`, {
+        signal: AbortSignal.timeout(10000),
+      });
       if (response.ok) {
         const data = await response.json() as { models: Array<{ name: string }> };
         const modelNames = data.models?.map(m => m.name) || [];
-        const hasModel = modelNames.some(name => name.toLowerCase().includes((model || config.defaultModel).toLowerCase()));
+        const requested = (model || config.defaultModel).toLowerCase();
+        const hasModel = modelNames.some(name => {
+          const lower = name.toLowerCase();
+          return lower === requested || lower === `${requested}:latest`;
+        });
 
         if (hasModel) {
-          return { success: true, message: `Connected to Ollama! Model '${model}' is ready.` };
+          return { success: true, message: `Connected to Ollama! Model '${model || config.defaultModel}' is ready.` };
         } else {
-          return { success: true, message: `Connected to Ollama! However, model '${model}' is not installed. Available: ${modelNames.join(", ") || "none"}` };
+          return { success: false, message: `Connected to Ollama, but model '${model || config.defaultModel}' is not installed. Available: ${modelNames.join(", ") || "none"}` };
         }
       }
       return { success: false, message: `Ollama returned HTTP ${response.status}: ${response.statusText}` };
@@ -205,7 +218,9 @@ export async function testAiConnection(params: AiTestParams): Promise<{ success:
       if (!key) {
         return { success: false, message: "OpenRouter API Key is required (starts with sk-or-v1-...)." };
       }
-      const response = await fetch("https://openrouter.ai/api/v1/auth/key", {
+      const openrouterBase = endpoint.replace(/\/+$/, "");
+      const response = await fetch(`${openrouterBase}/auth/key`, {
+        signal: AbortSignal.timeout(10000),
         headers: {
           "Authorization": `Bearer ${key}`,
           "HTTP-Referer": "https://creatoros.app",
@@ -228,7 +243,13 @@ export async function testAiConnection(params: AiTestParams): Promise<{ success:
       if (!key) {
         return { success: false, message: "Google Gemini API Key is required." };
       }
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+      const geminiBase = endpoint.replace(/\/+$/, "");
+      const response = await fetch(`${geminiBase}/v1beta/models`, {
+        signal: AbortSignal.timeout(10000),
+        headers: {
+          "x-goog-api-key": key,
+        },
+      });
       if (response.ok) {
         return { success: true, message: "Connected to Google Gemini successfully! API key is verified." };
       }
@@ -241,8 +262,10 @@ export async function testAiConnection(params: AiTestParams): Promise<{ success:
       if (!key) {
         return { success: false, message: "Anthropic Claude API Key is required." };
       }
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
+      const anthropicBase = endpoint.replace(/\/messages\/?$/, "").replace(/\/+$/, "");
+      const response = await fetch(`${anthropicBase}/messages`, {
         method: "POST",
+        signal: AbortSignal.timeout(10000),
         headers: {
           "Content-Type": "application/json",
           "x-api-key": key,
@@ -275,6 +298,7 @@ export async function testAiConnection(params: AiTestParams): Promise<{ success:
     // Quick test prompt
     const response = await fetch(url, {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers,
       body: JSON.stringify({
         model: model || config.defaultModel,
